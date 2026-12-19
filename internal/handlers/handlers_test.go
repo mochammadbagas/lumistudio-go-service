@@ -1000,6 +1000,7 @@ func setupTestServerWithRepos(t *testing.T) (http.Handler, string, string, *test
 		adminUserHandler,
 		nil,
 		nil,
+		nil,
 		userRepo,
 	)
 

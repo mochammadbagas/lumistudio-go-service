@@ -70,7 +70,7 @@ UPLOAD_DIR=./uploads
 
 The server binary includes an embedded migration runner (`db/embed.go`) using `golang-migrate`.
 
-To wipe any existing local tables, execute all DDL migrations sequentially, and seed initial roles, permissions, article categories, article tags, sample articles, and the default super administrator account:
+To wipe any existing local tables, execute all DDL migrations sequentially, and seed initial roles, permissions (including `landing.read` and `landing.manage`), article categories, article tags, sample articles, default landing sections, and the default super administrator account:
 
 ```bash
 go run cmd/server/main.go -fresh

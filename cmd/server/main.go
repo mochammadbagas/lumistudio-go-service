@@ -87,6 +87,8 @@ func main() {
 	rbacSvc := service.NewRBACService(roleRepo, permRepo)
 	adminUserSvc := service.NewAdminUserService(userRepo, profileRepo, roleRepo, refreshTokenRepo)
 	settingSvc := service.NewSettingService(settingRepo, mediaRepo)
+	landingSectionRepo := repository.NewLandingSectionRepository(db)
+	landingSectionSvc := service.NewLandingSectionService(landingSectionRepo)
 
 	// 9. Initialize HTTP Handlers
 	authHandler := handlers.NewAuthHandler(authSvc, cfg)
@@ -101,6 +103,7 @@ func main() {
 	roleHandler := handlers.NewRoleHandler(rbacSvc)
 	adminUserHandler := handlers.NewAdminUserHandler(adminUserSvc, storageSvc)
 	settingHandler := handlers.NewSettingHandler(settingSvc, storageSvc)
+	adminLandingHandler := handlers.NewAdminLandingHandler(landingSectionSvc, storageSvc)
 
 	// 10. Setup Chi HTTP Router
 	router := routes.Setup(
@@ -117,6 +120,7 @@ func main() {
 		roleHandler,
 		adminUserHandler,
 		settingHandler,
+		adminLandingHandler,
 		settingSvc,
 		userRepo,
 		db,
@@ -189,11 +193,12 @@ func startTokenCleanup(ctx context.Context, tokenRepo repository.RefreshTokenRep
 func runServer(handler http.Handler, port string, stopWorkers context.CancelFunc, workerWg *sync.WaitGroup) {
 	serverAddr := ":" + port
 	srv := &http.Server{
-		Addr:         serverAddr,
-		Handler:      handler,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		Addr:              serverAddr,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	quit := make(chan os.Signal, 1)

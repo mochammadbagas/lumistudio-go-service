@@ -156,6 +156,7 @@ type SocialLinksSetting struct {
 	LinkedIn  string `json:"linkedin"`
 	Twitter   string `json:"twitter"`
 	Instagram string `json:"instagram"`
+	WhatsApp  string `json:"whatsapp"`
 	Website   string `json:"website"`
 	ResumeURL string `json:"resume_url"`
 	Email     string `json:"email"`
@@ -167,6 +168,7 @@ func (s *SocialLinksSetting) Validate() error {
 	s.LinkedIn = validateOptionalHTTPURL(s.LinkedIn, "linkedin", errs)
 	s.Twitter = validateOptionalHTTPURL(s.Twitter, "twitter", errs)
 	s.Instagram = validateOptionalHTTPURL(s.Instagram, "instagram", errs)
+	s.WhatsApp = validateOptionalHTTPURL(s.WhatsApp, "whatsapp", errs)
 	s.Website = validateOptionalHTTPURL(s.Website, "website", errs)
 	s.ResumeURL = validateOptionalHTTPURL(s.ResumeURL, "resume_url", errs)
 

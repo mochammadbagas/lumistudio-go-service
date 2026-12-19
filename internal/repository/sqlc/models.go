@@ -290,6 +290,15 @@ type AuthTokens struct {
 	CreatedAt time.Time           `json:"created_at"`
 }
 
+type LandingSections struct {
+	ID           string          `json:"id"`
+	SectionKey   string          `json:"section_key"`
+	SectionValue json.RawMessage `json:"section_value"`
+	UpdatedBy    sql.NullString  `json:"updated_by"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+}
+
 type Media struct {
 	ID          string        `json:"id"`
 	UploadedBy  string        `json:"uploaded_by"`

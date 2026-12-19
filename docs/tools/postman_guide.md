@@ -1,6 +1,6 @@
 # Panduan Pengujian API Menggunakan Postman
 
-Panduan ini mendokumentasikan langkah demi langkah pengujian seluruh endpoint **Lumi Studio Go Service** menggunakan Postman. Koleksi Postman resmi telah disediakan di dalam repository pada file [docs/tools/postman_collection.json](postman_collection.json) dengan total **75 request siap uji**.
+Panduan ini mendokumentasikan langkah demi langkah pengujian seluruh endpoint **Lumi Studio Go Service** menggunakan Postman. Koleksi Postman resmi telah disediakan di dalam repository pada file [docs/tools/postman_collection.json](postman_collection.json) dengan total **99 request siap uji**.
 
 ---
 
@@ -44,7 +44,7 @@ Koleksi ini menggunakan **Collection Variables** terintegrasi. Anda dapat memeri
 
 ## 2. Alur Pengujian Berurutan (Step-by-Step Testing Workflow)
 
-Ikuti urutan fase pengujian berikut agar setiap request mendapatkan data dependensi yang diperlukan. Seluruh **75 request** diuji secara sistematis:
+Ikuti urutan fase pengujian berikut agar setiap request mendapatkan data dependensi yang diperlukan. Seluruh **99 request** diuji secara sistematis:
 
 ```mermaid
 flowchart TD
@@ -59,6 +59,7 @@ flowchart TD
     I --> J["Fase 9: Granular RBAC"]
     J --> K["Fase 10: Admin User Management"]
     K --> L["Fase 11: Global Settings & Maintenance Mode"]
+    L --> M["Fase 12: Admin Landing Page CMS"]
 ```
 
 ---
@@ -489,18 +490,42 @@ Berikut adalah daftar lengkap seluruh request yang tersedia di koleksi Postman [
 - `6.5 Tetapkan Role ke Pengguna` — `PUT {{baseUrl}}/api/v1/admin/users/{{sampleUserId}}/roles`
 - `6.6 Hapus Pengguna` — `DELETE {{baseUrl}}/api/v1/admin/users/{{sampleUserId}}`
 
-### Folder: `7. Global Settings & Maintenance Mode` (4 Request)
+### Folder: `7. Global Settings & Maintenance Mode` (6 Request)
 
 - `7.1 Get Public Settings` — `GET {{baseUrl}}/api/v1/settings/public`
 - `7.2 List All Admin Settings` — `GET {{baseUrl}}/api/v1/admin/settings`
 - `7.3 Get Single Setting by Key` — `GET {{baseUrl}}/api/v1/admin/settings/maintenance_mode`
 - `7.4 Update Setting by Key (Maintenance Mode)` — `PUT {{baseUrl}}/api/v1/admin/settings/maintenance_mode`
+- `7.5 Upload Setting Asset` — `POST {{baseUrl}}/api/v1/admin/settings/assets/logo`
+- `7.6 Delete Setting Asset` — `DELETE {{baseUrl}}/api/v1/admin/settings/assets/logo`
+
+### Folder: `8. Admin Landing Page CMS` (19 Request)
+
+- `8.1 List All Landing Sections (Admin)` — `GET {{baseUrl}}/api/v1/admin/landing/sections`
+- `8.2 Get Landing Section by Key (Admin)` — `GET {{baseUrl}}/api/v1/admin/landing/sections/hero`
+- `8.3 Update Landing Section by Key (Admin)` — `PUT {{baseUrl}}/api/v1/admin/landing/sections/numbers_section`
+- `8.4 Upload Hero Mascot` — `POST {{baseUrl}}/api/v1/admin/landing/hero/mascot`
+- `8.5 Delete Hero Mascot` — `DELETE {{baseUrl}}/api/v1/admin/landing/hero/mascot`
+- `8.6 Upload About Mascot` — `POST {{baseUrl}}/api/v1/admin/landing/about/mascot`
+- `8.7 Delete About Mascot` — `DELETE {{baseUrl}}/api/v1/admin/landing/about/mascot`
+- `8.8 Upload Founder Photo` — `POST {{baseUrl}}/api/v1/admin/landing/founder/photo`
+- `8.9 Delete Founder Photo` — `DELETE {{baseUrl}}/api/v1/admin/landing/founder/photo`
+- `8.10 Upload Founder Credential Logo` — `POST {{baseUrl}}/api/v1/admin/landing/founder/credentials/0/logo`
+- `8.11 Delete Founder Credential Logo` — `DELETE {{baseUrl}}/api/v1/admin/landing/founder/credentials/0/logo`
+- `8.12 Upload Ambient Image` — `POST {{baseUrl}}/api/v1/admin/landing/ambient/1`
+- `8.13 Delete Ambient Image` — `DELETE {{baseUrl}}/api/v1/admin/landing/ambient/1`
+- `8.14 Upload Service Card Image` — `POST {{baseUrl}}/api/v1/admin/landing/services/cards/social-media-management/image`
+- `8.15 Delete Service Card Image` — `DELETE {{baseUrl}}/api/v1/admin/landing/services/cards/social-media-management/image`
+- `8.16 Upload Client Brand Logo` — `POST {{baseUrl}}/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo`
+- `8.17 Delete Client Brand Logo` — `DELETE {{baseUrl}}/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo`
+- `8.18 Upload Portfolio Deck PDF` — `POST {{baseUrl}}/api/v1/admin/landing/deck/file`
+- `8.19 Delete Portfolio Deck PDF` — `DELETE {{baseUrl}}/api/v1/admin/landing/deck/file`
 
 ---
 
 ## 5. Tips Pengujian Otomatis via Newman (CLI)
 
-Jalankan seluruh 75 test cases langsung dari terminal Anda menggunakan Newman:
+Jalankan seluruh 99 test cases langsung dari terminal Anda menggunakan Newman:
 
 ```powershell
 # Install Newman CLI jika belum ada
