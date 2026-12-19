@@ -30,6 +30,7 @@ erDiagram
     articles ||--o{ article_revisions : "tracks history"
     articles ||--o{ article_analytics_events : "generates events"
     articles ||--o{ article_daily_analytics : "aggregated metrics"
+    users ||--o{ landing_sections : "updates"
 ```
 
 ---
@@ -291,7 +292,26 @@ System-wide configuration store for dynamic platform settings.
 
 - `site_profile` (`site_name`, `tagline`, `description`, `logo_media_id`, `favicon_media_id`, `footer_text`)
 - `seo_defaults` (`title_template`, `default_meta_description`, `default_og_image_id`, `allow_indexing`)
-- `social_links` (`github`, `linkedin`, `twitter`, `instagram`, `website`, `resume_url`, `email`)
+- `social_links` (`github`, `linkedin`, `twitter`, `instagram`, `whatsapp`, `website`, `resume_url`, `email`)
 - `maintenance_mode` (`enabled`, `message`, `estimated_end_at`, `retry_after_seconds`)
 - `feature_flags` (`registration_enabled`, `analytics_enabled`, `projects_section_enabled`)
 - `content_config` (`articles_per_page`, `featured_limit`, `enable_rss`)
+
+---
+
+### 2.6 Landing Page CMS
+
+#### `landing_sections`
+
+Singleton JSON content blocks for the public landing page, keyed by strict allowlist (`000002_create_landing_sections`).
+
+- `id`: `CHAR(26)` PK (ULID).
+- `section_key`: `VARCHAR(64)` NOT NULL UNIQUE (`uq_landing_sections_key`).
+- `section_value`: `JSON` NOT NULL.
+- `updated_by`: `CHAR(26)` NULL FK references `users(id)` ON DELETE SET NULL (`fk_landing_sections_updated_by`).
+- `created_at`: `DATETIME` NOT NULL.
+- `updated_at`: `DATETIME` NOT NULL.
+
+**Supported Allowlisted `section_key` Values (11 sections):**
+
+`hero`, `about`, `founder_profile`, `services_section`, `numbers_section`, `workflow_section`, `projects_section`, `deck_section`, `clients_section`, `cta_section`, `footer_section`.

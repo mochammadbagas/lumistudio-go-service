@@ -2,12 +2,14 @@ package database
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"strings"
 	"time"
 
 	"github.com/mochammadbagas/lumistudio-go-service/internal/config"
+	"github.com/mochammadbagas/lumistudio-go-service/internal/models"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/utils"
 
 	"github.com/alexedwards/argon2id"
@@ -211,6 +213,54 @@ func Seed(db *sql.DB, cfg *config.Config) error {
 		slog.Info("Initial categories, tags, and sample articles seeded successfully.")
 	}
 
+	// 4. Seed Landing Sections if empty
+	if err := seedLandingSections(db, adminID, now); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func seedLandingSections(db *sql.DB, adminID string, now time.Time) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+
+	defaults := models.DefaultLandingSectionsMap()
+	var updatedBy interface{}
+	if adminID != "" {
+		updatedBy = adminID
+	}
+
+	var inserted int64
+	for _, key := range models.OrderedLandingSectionKeys {
+		raw, err := json.Marshal(defaults[key])
+		if err != nil {
+			return err
+		}
+		res, err := tx.Exec(
+			`INSERT IGNORE INTO landing_sections (id, section_key, section_value, updated_by, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, ?, ?)`,
+			utils.NewULID(), key, string(raw), updatedBy, now, now,
+		)
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err == nil {
+			inserted += n
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if inserted > 0 {
+		slog.Info("Landing sections seeded successfully.", slog.Int64("inserted", inserted))
+	}
 	return nil
 }
 
@@ -295,6 +345,8 @@ func seedRBAC(db *sql.DB, now time.Time) (map[string]string, error) {
 		{Name: "media.delete", Description: "Delete media files"},
 		{Name: "analytics.read", Description: "View analytics reports"},
 		{Name: "settings.manage", Description: "Manage system settings"},
+		{Name: "landing.read", Description: "View landing page CMS sections"},
+		{Name: "landing.manage", Description: "Manage landing page CMS sections and assets"},
 	}
 
 	permMap := make(map[string]string) // name -> ID
@@ -336,6 +388,7 @@ func seedRBAC(db *sql.DB, now time.Time) (map[string]string, error) {
 			"media.read", "media.upload", "media.delete",
 			"analytics.read",
 			"settings.manage",
+			"landing.read", "landing.manage",
 		}
 		for _, pName := range adminPerms {
 			if permID, ok := permMap[pName]; ok {

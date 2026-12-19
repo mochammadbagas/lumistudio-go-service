@@ -123,6 +123,7 @@ Permissions follow a standardized dot-notated syntax:
 - `media.upload`, `media.read`, `media.delete`
 - `analytics.read`
 - `settings.manage`
+- `landing.read`, `landing.manage`
 
 ### 3.2. Authorization Middleware Pipeline
 
@@ -187,10 +188,10 @@ Content modules supporting rich text HTML (e.g. articles) utilize the **Bluemond
 
 ### 5.3. Storage Security & Path Traversal Guards
 
-- **Magic Bytes Sniffing**: Rather than trusting client-provided `Content-Type` headers or file extensions, uploads are inspected via `http.DetectContentType` to verify binary image headers (`image/jpeg`, `image/png`, `image/webp`, `image/gif`).
-- **Zero-Leakage ULID Renaming**: Client-supplied filenames (e.g., `../../etc/passwd` or `shell.php`) are discarded entirely. The file is assigned a randomized ULID (`<ULID>.<ext>`), eliminating path traversal vulnerabilities.
+- **Magic Bytes Sniffing**: Rather than trusting client-provided `Content-Type` headers or file extensions, uploads are inspected via `http.DetectContentType` to verify binary image headers (`image/jpeg`, `image/png`, `image/webp`, `image/gif`). Landing CMS uploads (`admin_landing_handler.go`) additionally enforce a strict 1-to-1 extension-to-MIME match for images and `%PDF-` magic-byte verification for `.pdf` deck uploads.
+- **Zero-Leakage ULID Renaming**: Client-supplied filenames (e.g., `../../etc/passwd` or `shell.php`) are discarded entirely. Media library files are assigned a randomized ULID (`<ULID>.<ext>`), and Landing CMS assets use flat prefixed names (`landing_<prefix>_<ULID><ext>`), eliminating path traversal vulnerabilities.
 - **Directory Browsing Prevention**: The local static file server wraps the filesystem with a restricted filesystem (`noDirListingFS`) returning HTTP 404 on directory paths without `index.html`, eliminating unauthorized asset discovery.
-- **Automated Orphan Cleanup & In-Use Protection**: Mutating an avatar automatically purges the obsolete file from storage. For media library assets, database relations in `articles` and `article_media` enforce referential safety, preventing active media from accidental deletion.
+- **Automated Orphan Cleanup & In-Use Protection**: Mutating an avatar or Landing CMS asset automatically purges the obsolete file from storage (Landing CMS deletes are guarded by `isOwnedLandingAsset` prefix verification). For media library assets, database relations in `articles` and `article_media` enforce referential safety, preventing active media from accidental deletion.
 
 ---
 
@@ -203,6 +204,7 @@ All incoming HTTP request bodies are strictly bounded using `http.MaxBytesReader
 - **JSON Request Payloads**: Enforces a hard **1 MB limit** (`1 << 20`) via `utils.DecodeJSON`. Payload overflows return HTTP 413 `PAYLOAD_TOO_LARGE`.
 - **User Avatar Uploads**: Enforces a hard **5 MB limit** (`5 << 20`) on multipart streams before parsing in `user_handler.go`.
 - **Media Library Uploads**: Enforces a hard **10 MB limit** (`10 << 20`) on multipart streams in `media_handler.go`.
+- **Landing CMS Asset Uploads**: Enforces **5 MiB** for images and **25 MiB** for the Portfolio Deck PDF (with `+ 64 KiB` multipart overhead and a `4 MiB` `ParseMultipartForm` memory cap) in `admin_landing_handler.go`, returning HTTP 413 `FILE_TOO_LARGE` when exceeded.
 
 ### 6.2. OWASP Security Headers Middleware
 

@@ -93,6 +93,7 @@ func TestSettingEndpoints_PublicAdminAndMaintenanceToggle(t *testing.T) {
 		cfg,
 		nil, nil, nil, publicArticleHandler, nil, nil, nil, nil, nil, nil, nil,
 		settingHandler,
+		nil,
 		settingSvc,
 		userRepo,
 	)

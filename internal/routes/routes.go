@@ -36,6 +36,7 @@ func Setup(
 	roleHandler *handlers.RoleHandler,
 	adminUserHandler *handlers.AdminUserHandler,
 	settingHandler *handlers.SettingHandler,
+	adminLandingHandler *handlers.AdminLandingHandler,
 	settingSvc service.SettingServiceInterface,
 	userRepo repository.UserRepository,
 	sqlDB ...*sql.DB,
@@ -268,6 +269,29 @@ func Setup(
 				admin.With(middleware.RequirePermission("settings.manage", userRepo)).Put("/settings/{key}", settingHandler.UpdateAdmin)
 				admin.With(middleware.RequirePermission("settings.manage", userRepo)).Post("/settings/assets/{slot}", settingHandler.UploadAsset)
 				admin.With(middleware.RequirePermission("settings.manage", userRepo)).Delete("/settings/assets/{slot}", settingHandler.DeleteAsset)
+			}
+
+			// Landing Page CMS Sections Management
+			if adminLandingHandler != nil {
+				admin.With(middleware.RequirePermission("landing.read", userRepo)).Get("/landing/sections", adminLandingHandler.ListSections)
+				admin.With(middleware.RequirePermission("landing.read", userRepo)).Get("/landing/sections/{key}", adminLandingHandler.GetSection)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Put("/landing/sections/{key}", adminLandingHandler.UpdateSection)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/hero/mascot", adminLandingHandler.UploadHeroMascot)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/hero/mascot", adminLandingHandler.DeleteHeroMascot)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/about/mascot", adminLandingHandler.UploadAboutMascot)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/about/mascot", adminLandingHandler.DeleteAboutMascot)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/founder/photo", adminLandingHandler.UploadFounderPhoto)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/founder/photo", adminLandingHandler.DeleteFounderPhoto)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/founder/credentials/{index}/logo", adminLandingHandler.UploadCredentialLogo)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/founder/credentials/{index}/logo", adminLandingHandler.DeleteCredentialLogo)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/ambient/{slot}", adminLandingHandler.UploadAmbientImage)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/ambient/{slot}", adminLandingHandler.DeleteAmbientImage)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/services/cards/{key}/image", adminLandingHandler.UploadServiceCardImage)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/services/cards/{key}/image", adminLandingHandler.DeleteServiceCardImage)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/clients/groups/{groupKey}/brands/{brandKey}/logo", adminLandingHandler.UploadClientBrandLogo)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/clients/groups/{groupKey}/brands/{brandKey}/logo", adminLandingHandler.DeleteClientBrandLogo)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/deck/file", adminLandingHandler.UploadDeckFile)
+				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/deck/file", adminLandingHandler.DeleteDeckFile)
 			}
 		})
 	})

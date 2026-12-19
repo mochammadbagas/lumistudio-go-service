@@ -2309,6 +2309,565 @@
         }
       ],
       "name": "7. Global Settings \u0026 Maintenance Mode"
+    },
+    {
+      "item": [
+        {
+          "name": "8.1 List All Landing Sections (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "sections"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/sections"
+            }
+          }
+        },
+        {
+          "name": "8.2 Get Landing Section by Key (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "sections", "hero"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/sections/hero"
+            }
+          }
+        },
+        {
+          "name": "8.3 Update Landing Section by Key (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": {\n    \"eyebrow\": \"CREATIVE DIGITAL STUDIO\",\n    \"title\": \"Numbers That Define Our Craft\",\n    \"items\": [\n      {\n        \"key\": \"projects\",\n        \"figure\": \"675\",\n        \"suffix\": \"+\",\n        \"label\": \"Projects Completed\",\n        \"sublabel\": \"Branding, social ecosystems, and digital campaigns shipped.\"\n      }\n    ],\n    \"ambientImages\": [\n      {\n        \"slot\": \"1\",\n        \"alt\": \"Creative studio visual\"\n      },\n      {\n        \"slot\": \"2\",\n        \"alt\": \"Creative agency studio atmosphere\"\n      }\n    ]\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "sections",
+                "numbers_section"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/sections/numbers_section"
+            }
+          }
+        },
+        {
+          "name": "8.4 Upload Hero Mascot",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "hero", "mascot"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/hero/mascot"
+            }
+          }
+        },
+        {
+          "name": "8.5 Delete Hero Mascot",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "hero", "mascot"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/hero/mascot"
+            }
+          }
+        },
+        {
+          "name": "8.6 Upload About Mascot",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "about", "mascot"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/about/mascot"
+            }
+          }
+        },
+        {
+          "name": "8.7 Delete About Mascot",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "about", "mascot"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/about/mascot"
+            }
+          }
+        },
+        {
+          "name": "8.8 Upload Founder Photo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "founder", "photo"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/founder/photo"
+            }
+          }
+        },
+        {
+          "name": "8.9 Delete Founder Photo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "founder", "photo"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/founder/photo"
+            }
+          }
+        },
+        {
+          "name": "8.10 Upload Founder Credential Logo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "founder",
+                "credentials",
+                "0",
+                "logo"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/founder/credentials/0/logo"
+            }
+          }
+        },
+        {
+          "name": "8.11 Delete Founder Credential Logo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "founder",
+                "credentials",
+                "0",
+                "logo"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/founder/credentials/0/logo"
+            }
+          }
+        },
+        {
+          "name": "8.12 Upload Ambient Image",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "ambient", "1"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/ambient/1"
+            }
+          }
+        },
+        {
+          "name": "8.13 Delete Ambient Image",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "ambient", "1"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/ambient/1"
+            }
+          }
+        },
+        {
+          "name": "8.14 Upload Service Card Image",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "services",
+                "cards",
+                "social-media-management",
+                "image"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/services/cards/social-media-management/image"
+            }
+          }
+        },
+        {
+          "name": "8.15 Delete Service Card Image",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "services",
+                "cards",
+                "social-media-management",
+                "image"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/services/cards/social-media-management/image"
+            }
+          }
+        },
+        {
+          "name": "8.16 Upload Client Brand Logo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "clients",
+                "groups",
+                "food-beverage",
+                "brands",
+                "kopi-nala",
+                "logo"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo"
+            }
+          }
+        },
+        {
+          "name": "8.17 Delete Client Brand Logo",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "landing",
+                "clients",
+                "groups",
+                "food-beverage",
+                "brands",
+                "kopi-nala",
+                "logo"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo"
+            }
+          }
+        },
+        {
+          "name": "8.18 Upload Portfolio Deck PDF",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ],
+              "mode": "formdata"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "deck", "file"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/deck/file"
+            }
+          }
+        },
+        {
+          "name": "8.19 Delete Portfolio Deck PDF",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "landing", "deck", "file"],
+              "raw": "{{baseUrl}}/api/v1/admin/landing/deck/file"
+            }
+          }
+        }
+      ],
+      "name": "8. Admin Landing Page CMS"
     }
   ],
   "variable": [

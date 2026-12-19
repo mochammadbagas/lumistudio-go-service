@@ -184,6 +184,7 @@ Global Chi router 404 (Not Found) and 405 (Method Not Allowed) handlers are conf
 | `ROLE_NOT_FOUND`                     | 404 Not Found             | Requested role ID does not exist                                                |
 | `PERMISSION_NOT_FOUND`               | 404 Not Found             | Requested permission ID does not exist                                          |
 | `SETTING_KEY_NOT_FOUND`              | 404 Not Found             | Requested setting key is not in the supported allowlist                         |
+| `LANDING_SECTION_NOT_FOUND`          | 404 Not Found             | Requested landing section key is not in the supported allowlist                 |
 | `CONFLICT`                           | 409 Conflict              | Generic uniqueness constraint violation                                         |
 | `EMAIL_ALREADY_EXISTS`               | 409 Conflict              | User registration or email update with an existing email                        |
 | `USERNAME_ALREADY_EXISTS`            | 409 Conflict              | User registration or username update with an existing username                  |
@@ -195,10 +196,14 @@ Global Chi router 404 (Not Found) and 405 (Method Not Allowed) handlers are conf
 | `PERMISSION_NAME_EXISTS`             | 409 Conflict              | Permission creation with an existing resource-action name                       |
 | `EMAIL_ALREADY_VERIFIED`             | 409 Conflict              | Resending verification for an already verified email                            |
 | `INVALID_ID`                         | 400 Bad Request           | Route parameter or payload ID is not a valid 26-character Crockford Base32 ULID |
+| `INVALID_CREDENTIAL_INDEX`           | 400 Bad Request           | Landing founder credential index is negative or out of range                    |
+| `INVALID_AMBIENT_SLOT`               | 400 Bad Request           | Landing ambient image slot is not one of `1`, `2`, `3`, `4`                     |
 | `INCORRECT_PASSWORD`                 | 400 Bad Request           | Current or confirmation password does not match user's password                 |
 | `SAME_EMAIL`                         | 400 Bad Request           | Requested new email is identical to the current account email                   |
 | `MEDIA_NOT_FOUND`                    | 400 Bad Request           | Referenced `featured_image_id` or `og_image_id` does not exist                  |
 | `BAD_REQUEST`                        | 400 Bad Request           | Malformed JSON body or invalid route parameter                                  |
+| `PAYLOAD_TOO_LARGE`                  | 413 Payload Too Large     | JSON request payload exceeded maximum allowed size (1 MB)                       |
+| `FILE_TOO_LARGE`                     | 413 Payload Too Large     | Landing CMS multipart upload exceeded maximum allowed file size                 |
 | `RATE_LIMIT_EXCEEDED`                | 429 Too Many Requests     | IP rate limit exceeded (e.g. max 10 auth requests/min)                          |
 | `METHOD_NOT_ALLOWED`                 | 405 Method Not Allowed    | HTTP method is not allowed for the requested endpoint                           |
 | `INTERNAL_SERVER_ERROR`              | 500 Internal Server Error | Unhandled server error or unexpected infrastructure failure                     |
