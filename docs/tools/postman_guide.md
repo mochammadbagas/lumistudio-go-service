@@ -1,6 +1,6 @@
 # Panduan Pengujian API Menggunakan Postman
 
-Panduan ini mendokumentasikan langkah demi langkah pengujian seluruh endpoint **Lumi Studio Go Service** menggunakan Postman. Koleksi Postman resmi telah disediakan di dalam repository pada file [docs/tools/postman_collection.json](postman_collection.json) dengan total **99 request siap uji**.
+Panduan ini mendokumentasikan langkah demi langkah pengujian seluruh endpoint **Lumi Studio Go Service** menggunakan Postman. Koleksi Postman resmi telah disediakan di dalam repository pada file [docs/tools/postman_collection.json](postman_collection.json) dengan total **107 request siap uji**.
 
 ---
 
@@ -44,7 +44,7 @@ Koleksi ini menggunakan **Collection Variables** terintegrasi. Anda dapat memeri
 
 ## 2. Alur Pengujian Berurutan (Step-by-Step Testing Workflow)
 
-Ikuti urutan fase pengujian berikut agar setiap request mendapatkan data dependensi yang diperlukan. Seluruh **99 request** diuji secara sistematis:
+Ikuti urutan fase pengujian berikut agar setiap request mendapatkan data dependensi yang diperlukan. Seluruh **107 request** diuji secara sistematis:
 
 ```mermaid
 flowchart TD
@@ -60,6 +60,7 @@ flowchart TD
     J --> K["Fase 10: Admin User Management"]
     K --> L["Fase 11: Global Settings & Maintenance Mode"]
     L --> M["Fase 12: Admin Landing Page CMS"]
+    M --> N["Fase 13: Portfolio Projects CMS"]
 ```
 
 ---
@@ -521,11 +522,22 @@ Berikut adalah daftar lengkap seluruh request yang tersedia di koleksi Postman [
 - `8.18 Upload Portfolio Deck PDF` — `POST {{baseUrl}}/api/v1/admin/landing/deck/file`
 - `8.19 Delete Portfolio Deck PDF` — `DELETE {{baseUrl}}/api/v1/admin/landing/deck/file`
 
+### Folder: `9. Portfolio Projects CMS` (8 Request)
+
+- `9.1 List Public Projects` — `GET {{baseUrl}}/api/v1/projects?page=1&limit=10&featured=true`
+- `9.2 Get Public Project by Slug` — `GET {{baseUrl}}/api/v1/projects/legacy-funded-markets`
+- `9.3 List All Projects (Admin)` — `GET {{baseUrl}}/api/v1/admin/projects?page=1&limit=20`
+- `9.4 Create Project (Admin)` — `POST {{baseUrl}}/api/v1/admin/projects`
+- `9.5 Get Project by ID (Admin)` — `GET {{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}`
+- `9.6 Update Project (Admin)` — `PUT {{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}`
+- `9.7 Reorder Projects (Admin)` — `PUT {{baseUrl}}/api/v1/admin/projects/reorder`
+- `9.8 Delete Project (Admin)` — `DELETE {{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}`
+
 ---
 
 ## 5. Tips Pengujian Otomatis via Newman (CLI)
 
-Jalankan seluruh 99 test cases langsung dari terminal Anda menggunakan Newman:
+Jalankan seluruh 107 test cases langsung dari terminal Anda menggunakan Newman:
 
 ```powershell
 # Install Newman CLI jika belum ada

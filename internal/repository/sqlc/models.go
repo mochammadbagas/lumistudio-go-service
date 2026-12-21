@@ -99,6 +99,49 @@ func (ns NullAuthTokensTokenType) Value() (driver.Value, error) {
 	return string(ns.AuthTokensTokenType), nil
 }
 
+type ProjectsStatus string
+
+const (
+	ProjectsStatusDraft     ProjectsStatus = "draft"
+	ProjectsStatusPublished ProjectsStatus = "published"
+	ProjectsStatusArchived  ProjectsStatus = "archived"
+)
+
+func (e *ProjectsStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ProjectsStatus(s)
+	case string:
+		*e = ProjectsStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ProjectsStatus: %T", src)
+	}
+	return nil
+}
+
+type NullProjectsStatus struct {
+	ProjectsStatus ProjectsStatus `json:"projects_status"`
+	Valid          bool           `json:"valid"` // Valid is true if ProjectsStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullProjectsStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.ProjectsStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ProjectsStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullProjectsStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ProjectsStatus), nil
+}
+
 type UsersRole string
 
 const (
@@ -320,6 +363,28 @@ type Permissions struct {
 	Description sql.NullString `json:"description"`
 	CreatedAt   time.Time      `json:"created_at"`
 	UpdatedAt   time.Time      `json:"updated_at"`
+}
+
+type Projects struct {
+	ID                  string          `json:"id"`
+	Slug                string          `json:"slug"`
+	Name                string          `json:"name"`
+	Tagline             string          `json:"tagline"`
+	Category            string          `json:"category"`
+	Year                string          `json:"year"`
+	Summary             string          `json:"summary"`
+	Challenge           string          `json:"challenge"`
+	Solution            string          `json:"solution"`
+	Deliverables        json.RawMessage `json:"deliverables"`
+	Metrics             json.RawMessage `json:"metrics"`
+	BannerMediaID       sql.NullString  `json:"banner_media_id"`
+	MobileBannerMediaID sql.NullString  `json:"mobile_banner_media_id"`
+	IsFeatured          bool            `json:"is_featured"`
+	Status              ProjectsStatus  `json:"status"`
+	SortOrder           int32           `json:"sort_order"`
+	CreatedAt           time.Time       `json:"created_at"`
+	UpdatedAt           time.Time       `json:"updated_at"`
+	DeletedAt           sql.NullTime    `json:"deleted_at"`
 }
 
 type RefreshTokens struct {

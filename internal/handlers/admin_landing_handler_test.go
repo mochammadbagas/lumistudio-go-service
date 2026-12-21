@@ -389,6 +389,8 @@ func TestAdminLandingRoutes_All15EndpointsRBAC(t *testing.T) {
 		nil,
 		adminLandingHandler,
 		nil,
+		nil,
+		nil,
 		userRepo,
 	)
 
@@ -526,8 +528,10 @@ func TestAdminLandingRoutes_All15EndpointsRBAC(t *testing.T) {
 			expectedStatus: http.StatusOK,
 		},
 		{
-			name:           "14 POST /landing/services/cards/{key}/image",
-			buildReq:       func() *http.Request { return makeImageReq("/api/v1/admin/landing/services/cards/social-media-management/image") },
+			name: "14 POST /landing/services/cards/{key}/image",
+			buildReq: func() *http.Request {
+				return makeImageReq("/api/v1/admin/landing/services/cards/social-media-management/image")
+			},
 			needsManage:    true,
 			expectedStatus: http.StatusOK,
 		},
@@ -540,8 +544,10 @@ func TestAdminLandingRoutes_All15EndpointsRBAC(t *testing.T) {
 			expectedStatus: http.StatusOK,
 		},
 		{
-			name:           "16 POST /landing/clients/groups/{groupKey}/brands/{brandKey}/logo",
-			buildReq:       func() *http.Request { return makeImageReq("/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo") },
+			name: "16 POST /landing/clients/groups/{groupKey}/brands/{brandKey}/logo",
+			buildReq: func() *http.Request {
+				return makeImageReq("/api/v1/admin/landing/clients/groups/food-beverage/brands/kopi-nala/logo")
+			},
 			needsManage:    true,
 			expectedStatus: http.StatusOK,
 		},

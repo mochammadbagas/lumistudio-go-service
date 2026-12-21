@@ -89,6 +89,8 @@ func main() {
 	settingSvc := service.NewSettingService(settingRepo, mediaRepo)
 	landingSectionRepo := repository.NewLandingSectionRepository(db)
 	landingSectionSvc := service.NewLandingSectionService(landingSectionRepo)
+	projectRepo := repository.NewProjectRepository(db)
+	projectSvc := service.NewProjectService(projectRepo, mediaRepo)
 
 	// 9. Initialize HTTP Handlers
 	authHandler := handlers.NewAuthHandler(authSvc, cfg)
@@ -104,6 +106,8 @@ func main() {
 	adminUserHandler := handlers.NewAdminUserHandler(adminUserSvc, storageSvc)
 	settingHandler := handlers.NewSettingHandler(settingSvc, storageSvc)
 	adminLandingHandler := handlers.NewAdminLandingHandler(landingSectionSvc, storageSvc)
+	adminProjectHandler := handlers.NewAdminProjectHandler(projectSvc)
+	publicProjectHandler := handlers.NewPublicProjectHandler(projectSvc)
 
 	// 10. Setup Chi HTTP Router
 	router := routes.Setup(
@@ -121,6 +125,8 @@ func main() {
 		adminUserHandler,
 		settingHandler,
 		adminLandingHandler,
+		adminProjectHandler,
+		publicProjectHandler,
 		settingSvc,
 		userRepo,
 		db,

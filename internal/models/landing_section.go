@@ -19,9 +19,9 @@ const (
 	LandingSectionWorkflowSection = "workflow_section"
 	LandingSectionProjectsSection = "projects_section"
 	LandingSectionDeckSection     = "deck_section"
-	LandingSectionClientsSection = "clients_section"
-	LandingSectionCTASection     = "cta_section"
-	LandingSectionFooterSection  = "footer_section"
+	LandingSectionClientsSection  = "clients_section"
+	LandingSectionCTASection      = "cta_section"
+	LandingSectionFooterSection   = "footer_section"
 )
 
 // OrderedLandingSectionKeys defines the deterministic order and strict allowlist of landing sections.

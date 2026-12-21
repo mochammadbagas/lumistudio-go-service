@@ -280,6 +280,7 @@ All migrations are run sequentially on startup using `golang-migrate` embedded i
 To ensure high-throughput execution under high-volume database loads, baseline schema `000001_init_schema.up.sql` establishes covering and composite B-tree indexes:
 
 - `idx_articles_status_published`: Indexes `(status, deleted_at, published_at)` to accelerate public article queries avoiding filesort and table scans.
+- `idx_projects_status_deleted_featured_sort`: Indexes `(status, deleted_at, is_featured, sort_order)` on `projects` (`000003_create_projects.up.sql`) to accelerate ordered public and featured portfolio queries.
 - `idx_analytics_article_date`: Indexes `(article_id, created_at)` and `idx_analytics_created_at` on raw visitor events enabling high-speed bounded batch deletions during the 30-day retention pruning job.
 - `uq_article_daily_date`: Unique composite index `(article_id, analytics_date)` on aggregated daily analytics metrics to optimize SARGable date range queries.
 

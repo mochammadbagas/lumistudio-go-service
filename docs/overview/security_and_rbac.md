@@ -124,6 +124,7 @@ Permissions follow a standardized dot-notated syntax:
 - `analytics.read`
 - `settings.manage`
 - `landing.read`, `landing.manage`
+- `projects.read`, `projects.create`, `projects.update`, `projects.delete`
 
 ### 3.2. Authorization Middleware Pipeline
 
