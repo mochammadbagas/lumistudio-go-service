@@ -315,3 +315,32 @@ Singleton JSON content blocks for the public landing page, keyed by strict allow
 **Supported Allowlisted `section_key` Values (11 sections):**
 
 `hero`, `about`, `founder_profile`, `services_section`, `numbers_section`, `workflow_section`, `projects_section`, `deck_section`, `clients_section`, `cta_section`, `footer_section`.
+
+---
+
+### 2.7 Portfolio Projects (`000003_create_projects`)
+
+#### `projects`
+
+Stores portfolio case studies and featured projects (`featuredProjects`) with media library references, ordering, and publication status.
+
+- `id`: `CHAR(26)` PK (ULID).
+- `slug`: `VARCHAR(150)` NOT NULL UNIQUE (`uq_projects_slug`).
+- `name`: `VARCHAR(180)` NOT NULL.
+- `tagline`: `VARCHAR(300)` NOT NULL.
+- `category`: `VARCHAR(150)` NOT NULL.
+- `year`: `VARCHAR(10)` NOT NULL.
+- `summary`: `TEXT` NOT NULL.
+- `challenge`: `TEXT` NOT NULL.
+- `solution`: `TEXT` NOT NULL.
+- `deliverables`: `JSON` NOT NULL (Array of strings).
+- `metrics`: `JSON` NOT NULL (Array of `{ "label": string, "value": string }`).
+- `banner_media_id`: `CHAR(26)` NULL FK references `media(id)` ON DELETE SET NULL (`fk_projects_banner_media`).
+- `mobile_banner_media_id`: `CHAR(26)` NULL FK references `media(id)` ON DELETE SET NULL (`fk_projects_mobile_banner_media`).
+- `is_featured`: `BOOLEAN` NOT NULL DEFAULT `FALSE`.
+- `status`: `ENUM('draft', 'published', 'archived')` NOT NULL DEFAULT `'draft'`.
+- `sort_order`: `INT` NOT NULL DEFAULT `0`.
+- `created_at`: `DATETIME` NOT NULL.
+- `updated_at`: `DATETIME` NOT NULL.
+- `deleted_at`: `DATETIME` NULL (Soft delete).
+- Composite Index: `idx_projects_status_deleted_featured_sort (status, deleted_at, is_featured, sort_order)`.

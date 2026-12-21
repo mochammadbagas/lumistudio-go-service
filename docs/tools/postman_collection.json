@@ -2868,6 +2868,195 @@
         }
       ],
       "name": "8. Admin Landing Page CMS"
+    },
+    {
+      "item": [
+        {
+          "name": "9.1 List Public Projects",
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "featured", "value": "true" }
+              ],
+              "raw": "{{baseUrl}}/api/v1/projects?page=1&limit=10&featured=true"
+            }
+          }
+        },
+        {
+          "name": "9.2 Get Public Project by Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "projects", "legacy-funded-markets"],
+              "raw": "{{baseUrl}}/api/v1/projects/legacy-funded-markets"
+            }
+          }
+        },
+        {
+          "name": "9.3 List All Projects (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/projects?page=1&limit=20"
+            }
+          }
+        },
+        {
+          "name": "9.4 Create Project (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"SAMPLE PORTFOLIO PROJECT\",\n  \"tagline\": \"Bold visual direction for modern digital brands.\",\n  \"category\": \"Social Media Design\",\n  \"year\": \"2026\",\n  \"summary\": \"Project summary description.\",\n  \"challenge\": \"Key brand challenge.\",\n  \"solution\": \"Creative direction and system solution.\",\n  \"deliverables\": [\"Art Direction\", \"Feed System\"],\n  \"metrics\": [{ \"label\": \"Engagement Lift\", \"value\": \"+140%\" }],\n  \"isFeatured\": true,\n  \"status\": \"published\",\n  \"sortOrder\": 4\n}"
+            },
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects"],
+              "raw": "{{baseUrl}}/api/v1/admin/projects"
+            }
+          }
+        },
+        {
+          "name": "9.5 Get Project by ID (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects", "{{sampleProjectId}}"],
+              "raw": "{{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}"
+            }
+          }
+        },
+        {
+          "name": "9.6 Update Project (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"SAMPLE PORTFOLIO PROJECT UPDATED\",\n  \"tagline\": \"Updated bold visual direction.\",\n  \"category\": \"Social Media Design\",\n  \"year\": \"2026\",\n  \"summary\": \"Updated project summary.\",\n  \"challenge\": \"Updated brand challenge.\",\n  \"solution\": \"Updated creative solution.\",\n  \"deliverables\": [\"Art Direction\", \"Feed System\"],\n  \"metrics\": [{ \"label\": \"Engagement Lift\", \"value\": \"+155%\" }],\n  \"isFeatured\": true,\n  \"status\": \"published\",\n  \"sortOrder\": 4\n}"
+            },
+            "method": "PUT",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects", "{{sampleProjectId}}"],
+              "raw": "{{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}"
+            }
+          }
+        },
+        {
+          "name": "9.7 Reorder Projects (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ids\": [\"{{sampleProjectId}}\"]\n}"
+            },
+            "method": "PUT",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects", "reorder"],
+              "raw": "{{baseUrl}}/api/v1/admin/projects/reorder"
+            }
+          }
+        },
+        {
+          "name": "9.8 Delete Project (Admin)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "DELETE",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "projects", "{{sampleProjectId}}"],
+              "raw": "{{baseUrl}}/api/v1/admin/projects/{{sampleProjectId}}"
+            }
+          }
+        }
+      ],
+      "name": "9. Portfolio Projects CMS"
     }
   ],
   "variable": [
@@ -2925,6 +3114,11 @@
       "key": "sampleUserId",
       "type": "string",
       "value": "01M7ECBRK61JN9T5ANTCF1THVP"
+    },
+    {
+      "key": "sampleProjectId",
+      "type": "string",
+      "value": "01JFG0PROJECT0000000000001"
     }
   ]
 }

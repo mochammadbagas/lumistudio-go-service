@@ -159,9 +159,11 @@ func (r *sqlMediaRepository) Delete(ctx context.Context, id string) error {
 
 	qtx := r.queries.WithTx(tx)
 	inUseRes, err := qtx.IsMediaInUse(ctx, sqlc.IsMediaInUseParams{
-		FeaturedImageID: sql.NullString{String: id, Valid: true},
-		OgImageID:       sql.NullString{String: id, Valid: true},
-		MediaID:         id,
+		FeaturedImageID:     sql.NullString{String: id, Valid: true},
+		OgImageID:           sql.NullString{String: id, Valid: true},
+		MediaID:             id,
+		BannerMediaID:       sql.NullString{String: id, Valid: true},
+		MobileBannerMediaID: sql.NullString{String: id, Valid: true},
 	})
 	if err != nil {
 		return err
@@ -182,9 +184,11 @@ func (r *sqlMediaRepository) Delete(ctx context.Context, id string) error {
 
 func (r *sqlMediaRepository) IsInUse(ctx context.Context, id string) (bool, error) {
 	res, err := r.queries.IsMediaInUse(ctx, sqlc.IsMediaInUseParams{
-		FeaturedImageID: sql.NullString{String: id, Valid: true},
-		OgImageID:       sql.NullString{String: id, Valid: true},
-		MediaID:         id,
+		FeaturedImageID:     sql.NullString{String: id, Valid: true},
+		OgImageID:           sql.NullString{String: id, Valid: true},
+		MediaID:             id,
+		BannerMediaID:       sql.NullString{String: id, Valid: true},
+		MobileBannerMediaID: sql.NullString{String: id, Valid: true},
 	})
 	if err != nil {
 		return false, err

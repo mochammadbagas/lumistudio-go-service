@@ -37,6 +37,8 @@ func Setup(
 	adminUserHandler *handlers.AdminUserHandler,
 	settingHandler *handlers.SettingHandler,
 	adminLandingHandler *handlers.AdminLandingHandler,
+	adminProjectHandler *handlers.AdminProjectHandler,
+	publicProjectHandler *handlers.PublicProjectHandler,
 	settingSvc service.SettingServiceInterface,
 	userRepo repository.UserRepository,
 	sqlDB ...*sql.DB,
@@ -137,6 +139,11 @@ func Setup(
 
 		if settingHandler != nil {
 			v1.Get("/settings/public", settingHandler.GetPublic)
+		}
+
+		if publicProjectHandler != nil {
+			v1.Get("/projects", publicProjectHandler.List)
+			v1.Get("/projects/{slug}", publicProjectHandler.Get)
 		}
 
 		// Shared rate limiter for sensitive authentication & token verification endpoints
@@ -292,6 +299,16 @@ func Setup(
 				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/clients/groups/{groupKey}/brands/{brandKey}/logo", adminLandingHandler.DeleteClientBrandLogo)
 				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Post("/landing/deck/file", adminLandingHandler.UploadDeckFile)
 				admin.With(middleware.RequirePermission("landing.manage", userRepo)).Delete("/landing/deck/file", adminLandingHandler.DeleteDeckFile)
+			}
+
+			// Portfolio Projects CMS Management
+			if adminProjectHandler != nil {
+				admin.With(middleware.RequirePermission("projects.read", userRepo)).Get("/projects", adminProjectHandler.List)
+				admin.With(middleware.RequirePermission("projects.create", userRepo)).Post("/projects", adminProjectHandler.Create)
+				admin.With(middleware.RequirePermission("projects.update", userRepo)).Put("/projects/reorder", adminProjectHandler.Reorder)
+				admin.With(middleware.RequirePermission("projects.read", userRepo)).Get("/projects/{id}", adminProjectHandler.Get)
+				admin.With(middleware.RequirePermission("projects.update", userRepo)).Put("/projects/{id}", adminProjectHandler.Update)
+				admin.With(middleware.RequirePermission("projects.delete", userRepo)).Delete("/projects/{id}", adminProjectHandler.Delete)
 			}
 		})
 	})

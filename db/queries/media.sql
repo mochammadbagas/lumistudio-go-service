@@ -31,5 +31,7 @@ SELECT COUNT(*) FROM media;
 SELECT (
     EXISTS (SELECT 1 FROM articles a WHERE a.featured_image_id = ? AND a.deleted_at IS NULL) OR
     EXISTS (SELECT 1 FROM articles b WHERE b.og_image_id = ? AND b.deleted_at IS NULL) OR
-    EXISTS (SELECT 1 FROM article_media m INNER JOIN articles a ON m.article_id = a.id WHERE m.media_id = ? AND a.deleted_at IS NULL)
+    EXISTS (SELECT 1 FROM article_media m INNER JOIN articles a ON m.article_id = a.id WHERE m.media_id = ? AND a.deleted_at IS NULL) OR
+    EXISTS (SELECT 1 FROM projects p WHERE p.banner_media_id = ? AND p.deleted_at IS NULL) OR
+    EXISTS (SELECT 1 FROM projects p2 WHERE p2.mobile_banner_media_id = ? AND p2.deleted_at IS NULL)
 ) AS in_use;

@@ -218,6 +218,65 @@ func Seed(db *sql.DB, cfg *config.Config) error {
 		return err
 	}
 
+	// 5. Seed Featured Projects if empty
+	if err := seedProjects(db, now); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func seedProjects(db *sql.DB, now time.Time) error {
+	var projectCount int64
+	if err := db.QueryRow("SELECT COUNT(*) FROM projects").Scan(&projectCount); err != nil {
+		return err
+	}
+	if projectCount > 0 {
+		return nil
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback()
+	}()
+
+	var inserted int64
+	for _, p := range models.DefaultProjectsSeed() {
+		deliverablesRaw, err := json.Marshal(p.Deliverables)
+		if err != nil {
+			return err
+		}
+		metricsRaw, err := json.Marshal(p.Metrics)
+		if err != nil {
+			return err
+		}
+		res, err := tx.Exec(
+			`INSERT IGNORE INTO projects (
+				id, slug, name, tagline, category, year, summary, challenge, solution,
+				deliverables, metrics, banner_media_id, mobile_banner_media_id,
+				is_featured, status, sort_order, created_at, updated_at
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?)`,
+			utils.NewULID(), p.Slug, p.Name, p.Tagline, p.Category, p.Year,
+			p.Summary, p.Challenge, p.Solution, string(deliverablesRaw), string(metricsRaw),
+			p.IsFeatured, p.Status, p.SortOrder, now, now,
+		)
+		if err != nil {
+			return err
+		}
+		if n, err := res.RowsAffected(); err == nil {
+			inserted += n
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if inserted > 0 {
+		slog.Info("Portfolio projects seeded successfully.", slog.Int64("inserted", inserted))
+	}
 	return nil
 }
 
@@ -347,6 +406,10 @@ func seedRBAC(db *sql.DB, now time.Time) (map[string]string, error) {
 		{Name: "settings.manage", Description: "Manage system settings"},
 		{Name: "landing.read", Description: "View landing page CMS sections"},
 		{Name: "landing.manage", Description: "Manage landing page CMS sections and assets"},
+		{Name: "projects.read", Description: "View portfolio projects"},
+		{Name: "projects.create", Description: "Create portfolio projects"},
+		{Name: "projects.update", Description: "Update portfolio projects"},
+		{Name: "projects.delete", Description: "Delete portfolio projects"},
 	}
 
 	permMap := make(map[string]string) // name -> ID
@@ -389,6 +452,7 @@ func seedRBAC(db *sql.DB, now time.Time) (map[string]string, error) {
 			"analytics.read",
 			"settings.manage",
 			"landing.read", "landing.manage",
+			"projects.read", "projects.create", "projects.update", "projects.delete",
 		}
 		for _, pName := range adminPerms {
 			if permID, ok := permMap[pName]; ok {
