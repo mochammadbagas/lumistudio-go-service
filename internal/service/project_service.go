@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 
 	"github.com/mochammadbagas/lumistudio-go-service/internal/models"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/repository"
@@ -30,12 +31,30 @@ type ProjectServiceInterface interface {
 type ProjectService struct {
 	projectRepo repository.ProjectRepository
 	mediaRepo   repository.MediaRepository
+	onMutateMu  sync.RWMutex
+	onMutate    func()
 }
 
 func NewProjectService(projectRepo repository.ProjectRepository, mediaRepo repository.MediaRepository) *ProjectService {
 	return &ProjectService{
 		projectRepo: projectRepo,
 		mediaRepo:   mediaRepo,
+	}
+}
+
+// SetOnMutate registers an optional callback invoked after any successful mutation (e.g. cache invalidation).
+func (s *ProjectService) SetOnMutate(fn func()) {
+	s.onMutateMu.Lock()
+	s.onMutate = fn
+	s.onMutateMu.Unlock()
+}
+
+func (s *ProjectService) notifyMutated() {
+	s.onMutateMu.RLock()
+	fn := s.onMutate
+	s.onMutateMu.RUnlock()
+	if fn != nil {
+		fn()
 	}
 }
 
@@ -88,6 +107,8 @@ func (s *ProjectService) Create(ctx context.Context, input models.CreateProjectI
 	if err := s.projectRepo.Create(ctx, project); err != nil {
 		return nil, err
 	}
+
+	s.notifyMutated()
 
 	created, err := s.projectRepo.GetByID(ctx, project.ID)
 	if err != nil {
@@ -167,6 +188,8 @@ func (s *ProjectService) Update(ctx context.Context, id string, input models.Upd
 		return nil, err
 	}
 
+	s.notifyMutated()
+
 	updated, err := s.projectRepo.GetByID(ctx, id)
 	if err != nil {
 		return existing, nil
@@ -175,14 +198,22 @@ func (s *ProjectService) Update(ctx context.Context, id string, input models.Upd
 }
 
 func (s *ProjectService) Delete(ctx context.Context, id string) error {
-	return s.projectRepo.Delete(ctx, id)
+	if err := s.projectRepo.Delete(ctx, id); err != nil {
+		return err
+	}
+	s.notifyMutated()
+	return nil
 }
 
 func (s *ProjectService) Reorder(ctx context.Context, input models.ReorderProjectsInput) error {
 	if err := input.Validate(); err != nil {
 		return err
 	}
-	return s.projectRepo.Reorder(ctx, input.IDs)
+	if err := s.projectRepo.Reorder(ctx, input.IDs); err != nil {
+		return err
+	}
+	s.notifyMutated()
+	return nil
 }
 
 func (s *ProjectService) verifyMediaIDs(ctx context.Context, mediaIDs ...*string) error {

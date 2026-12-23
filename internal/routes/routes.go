@@ -37,6 +37,7 @@ func Setup(
 	adminUserHandler *handlers.AdminUserHandler,
 	settingHandler *handlers.SettingHandler,
 	adminLandingHandler *handlers.AdminLandingHandler,
+	publicLandingHandler *handlers.PublicLandingHandler,
 	adminProjectHandler *handlers.AdminProjectHandler,
 	publicProjectHandler *handlers.PublicProjectHandler,
 	settingSvc service.SettingServiceInterface,
@@ -139,6 +140,10 @@ func Setup(
 
 		if settingHandler != nil {
 			v1.Get("/settings/public", settingHandler.GetPublic)
+		}
+
+		if publicLandingHandler != nil {
+			v1.Get("/landing", publicLandingHandler.Get)
 		}
 
 		if publicProjectHandler != nil {

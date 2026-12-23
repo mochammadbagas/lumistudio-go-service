@@ -39,6 +39,7 @@ type SettingService struct {
 	cachedPub   *models.PublicSettingsResponse
 	cacheExpiry time.Time
 	cacheTTL    time.Duration
+	onMutate    func()
 }
 
 func NewSettingService(settingRepo repository.SettingRepository, mediaRepo repository.MediaRepository) *SettingService {
@@ -47,6 +48,11 @@ func NewSettingService(settingRepo repository.SettingRepository, mediaRepo repos
 		mediaRepo:   mediaRepo,
 		cacheTTL:    defaultSettingsCacheTTL,
 	}
+}
+
+// SetOnMutate registers an optional callback invoked after any successful setting mutation (e.g. cache invalidation).
+func (s *SettingService) SetOnMutate(fn func()) {
+	s.onMutate = fn
 }
 
 func (s *SettingService) ListAdmin(ctx context.Context) ([]models.SettingItem, error) {
@@ -299,7 +305,11 @@ func (s *SettingService) invalidateCache() {
 	s.mu.Lock()
 	s.cachedPub = nil
 	s.cacheExpiry = time.Time{}
+	onMutate := s.onMutate
 	s.mu.Unlock()
+	if onMutate != nil {
+		onMutate()
+	}
 }
 
 func (s *SettingService) resolvePublicMediaURLs(ctx context.Context, pub *models.PublicSettingsResponse) {

@@ -184,3 +184,13 @@ Requires valid JWT Access Token and `projects.*` permissions. Banner images refe
 | `GET`    | `/api/v1/admin/projects/{id}`    | `projects.read`     | Retrieves full portfolio project details by 26-character ULID.                                                                                         |
 | `PUT`    | `/api/v1/admin/projects/{id}`    | `projects.update`   | Updates a portfolio project by ULID (validates slug uniqueness & media references).                                                                    |
 | `DELETE` | `/api/v1/admin/projects/{id}`    | `projects.delete`   | Soft deletes a portfolio project by ULID (`deleted_at = NOW()`, `200 OK` + `{ "message": "project deleted successfully" }`).                           |
+
+---
+
+## 9. Public Landing Page Aggregator (`/api/v1/landing`)
+
+Single aggregated public endpoint with a 30-second in-memory cache that is automatically invalidated whenever any admin mutates `landing_sections`, `projects`, or `settings`.
+
+| Method | Endpoint          | Auth   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| :----- | :---------------- | :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/api/v1/landing` | Public | Returns all 12 root keys (`hero`, `about`, `founderProfile`, `servicesSection`, `numbersSection`, `workflowSection`, `projectsSection`, `featuredProjects`, `deckSection`, `clientsSection`, `ctaSection`, `footerSection`). Injects `settings.social_links.email` into `ctaSection.email`, `settings.site_profile.description` & `footer_text` into `footerSection.summary` & `copyright`, respects `settings.feature_flags.projects_section_enabled` for `featuredProjects` (empty `[]` when disabled), and strips private `deckSection.deckFileUrl`. |

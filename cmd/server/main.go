@@ -91,6 +91,10 @@ func main() {
 	landingSectionSvc := service.NewLandingSectionService(landingSectionRepo)
 	projectRepo := repository.NewProjectRepository(db)
 	projectSvc := service.NewProjectService(projectRepo, mediaRepo)
+	landingAggregatorSvc := service.NewLandingAggregatorService(landingSectionRepo, projectRepo, settingSvc)
+	landingSectionSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
+	projectSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
+	settingSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
 
 	// 9. Initialize HTTP Handlers
 	authHandler := handlers.NewAuthHandler(authSvc, cfg)
@@ -106,6 +110,7 @@ func main() {
 	adminUserHandler := handlers.NewAdminUserHandler(adminUserSvc, storageSvc)
 	settingHandler := handlers.NewSettingHandler(settingSvc, storageSvc)
 	adminLandingHandler := handlers.NewAdminLandingHandler(landingSectionSvc, storageSvc)
+	publicLandingHandler := handlers.NewPublicLandingHandler(landingAggregatorSvc)
 	adminProjectHandler := handlers.NewAdminProjectHandler(projectSvc)
 	publicProjectHandler := handlers.NewPublicProjectHandler(projectSvc)
 
@@ -125,6 +130,7 @@ func main() {
 		adminUserHandler,
 		settingHandler,
 		adminLandingHandler,
+		publicLandingHandler,
 		adminProjectHandler,
 		publicProjectHandler,
 		settingSvc,

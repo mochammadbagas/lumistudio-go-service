@@ -1539,6 +1539,18 @@
               "raw": "{{baseUrl}}/article-categories/tutorials-tech"
             }
           }
+        },
+        {
+          "name": "4.11 Get Public Landing Page (Aggregated)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "landing"],
+              "raw": "{{baseUrl}}/api/v1/landing"
+            }
+          }
         }
       ],
       "name": "4. Public Content"
