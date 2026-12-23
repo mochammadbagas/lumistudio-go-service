@@ -34,6 +34,18 @@ func (m *logMailer) SendEmailChangeAlert(ctx context.Context, toOldEmail, newEma
 	return nil
 }
 
+func (m *logMailer) SendPortfolioDeckEmail(ctx context.Context, toEmail, recipientName, deckDownloadURL string) error {
+	subject := fmt.Sprintf("Your Lumi Studio Portfolio Deck, %s", recipientName)
+	printMailBox("PORTFOLIO DECK DELIVERY", toEmail, subject, deckDownloadURL, "Always Available")
+	return nil
+}
+
+func (m *logMailer) SendDeckRequestNotificationEmail(ctx context.Context, toAdminEmail, name, email, company, timeline, emailStatus string) error {
+	msg := fmt.Sprintf("New lead: %s <%s> | Company: %s | Timeline: %s | Delivery: %s", name, email, company, timeline, emailStatus)
+	printMailBox("NEW DECK REQUEST LEAD", toAdminEmail, "New Private Portfolio Deck Request", msg, "Notification")
+	return nil
+}
+
 func printMailBox(tag, to, subject, link, ttl string) {
 	width := 76
 	divider := "┌" + strings.Repeat("─", width-2) + "┐"

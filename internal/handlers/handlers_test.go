@@ -1004,6 +1004,8 @@ func setupTestServerWithRepos(t *testing.T) (http.Handler, string, string, *test
 		nil,
 		nil,
 		nil,
+		nil,
+		nil,
 		userRepo,
 	)
 

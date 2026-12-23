@@ -174,3 +174,58 @@ func (m *resendMailer) SendEmailChangeAlert(ctx context.Context, toOldEmail, new
 
 	return m.send(ctx, toOldEmail, subject, htmlContent)
 }
+
+func (m *resendMailer) SendPortfolioDeckEmail(ctx context.Context, toEmail, recipientName, deckDownloadURL string) error {
+	subject := "Your Lumi Studio Private Portfolio Deck"
+	escapedName := html.EscapeString(recipientName)
+	escapedLink := html.EscapeString(deckDownloadURL)
+	htmlContent := fmt.Sprintf(`
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f6f9fc; padding: 40px 20px;">
+  <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 32px; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
+    <h2 style="color: #1a1a1a; margin-top: 0;">Hi %s, here is your Portfolio Deck</h2>
+    <p style="color: #4a5568; line-height: 1.6;">Thank you for your interest in Lumi Studio. You can download our private portfolio deck using the button below:</p>
+    <div style="margin: 28px 0;">
+      <a href="%s" style="background-color: #111827; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; display: inline-block;">Download Portfolio Deck (PDF)</a>
+    </div>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+    <p style="color: #a0aec0; font-size: 12px; margin-bottom: 0;">If the button above does not work, copy and paste this URL into your browser:<br/><a href="%s" style="color: #2563eb; word-break: break-all;">%s</a></p>
+  </div>
+</body>
+</html>
+`, escapedName, escapedLink, escapedLink, escapedLink)
+
+	return m.send(ctx, toEmail, subject, htmlContent)
+}
+
+func (m *resendMailer) SendDeckRequestNotificationEmail(ctx context.Context, toAdminEmail, name, email, company, timeline, emailStatus string) error {
+	subject := "New Private Portfolio Deck Request"
+	escapedName := html.EscapeString(name)
+	escapedEmail := html.EscapeString(email)
+	escapedCompany := html.EscapeString(company)
+	escapedTimeline := html.EscapeString(timeline)
+	escapedStatus := html.EscapeString(emailStatus)
+	htmlContent := fmt.Sprintf(`
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f6f9fc; padding: 40px 20px;">
+  <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 32px; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
+    <h2 style="color: #1a1a1a; margin-top: 0;">New Portfolio Deck Request</h2>
+    <p style="color: #4a5568; line-height: 1.6;">A visitor submitted the &ldquo;Request Full Deck&rdquo; form:</p>
+    <table style="width: 100%%; border-collapse: collapse; margin: 16px 0; font-size: 14px; color: #374151;">
+      <tr><td style="padding: 8px 0; font-weight: 600; width: 120px;">Name</td><td style="padding: 8px 0;">%s</td></tr>
+      <tr><td style="padding: 8px 0; font-weight: 600;">Email</td><td style="padding: 8px 0;">%s</td></tr>
+      <tr><td style="padding: 8px 0; font-weight: 600;">Company</td><td style="padding: 8px 0;">%s</td></tr>
+      <tr><td style="padding: 8px 0; font-weight: 600;">Timeline</td><td style="padding: 8px 0;">%s</td></tr>
+      <tr><td style="padding: 8px 0; font-weight: 600;">Deck Email</td><td style="padding: 8px 0;">%s</td></tr>
+    </table>
+  </div>
+</body>
+</html>
+`, escapedName, escapedEmail, escapedCompany, escapedTimeline, escapedStatus)
+
+	return m.send(ctx, toAdminEmail, subject, htmlContent)
+}

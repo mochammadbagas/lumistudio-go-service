@@ -27,6 +27,14 @@ func TestLogMailer(t *testing.T) {
 	if err := m.SendEmailChangeAlert(ctx, "old@example.com", "new@example.com"); err != nil {
 		t.Errorf("expected no error from LogMailer email change alert, got: %v", err)
 	}
+
+	if err := m.SendPortfolioDeckEmail(ctx, "lead@example.com", "Budi", "https://cdn.example.com/deck.pdf"); err != nil {
+		t.Errorf("expected no error from LogMailer portfolio deck email, got: %v", err)
+	}
+
+	if err := m.SendDeckRequestNotificationEmail(ctx, "admin@example.com", "Budi", "lead@example.com", "Acme", "1-2 Months", "sent"); err != nil {
+		t.Errorf("expected no error from LogMailer deck request notification, got: %v", err)
+	}
 }
 
 func TestMailerFactory(t *testing.T) {

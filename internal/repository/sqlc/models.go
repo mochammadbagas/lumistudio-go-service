@@ -99,6 +99,48 @@ func (ns NullAuthTokensTokenType) Value() (driver.Value, error) {
 	return string(ns.AuthTokensTokenType), nil
 }
 
+type DeckRequestsEmailStatus string
+
+const (
+	DeckRequestsEmailStatusSent   DeckRequestsEmailStatus = "sent"
+	DeckRequestsEmailStatusFailed DeckRequestsEmailStatus = "failed"
+)
+
+func (e *DeckRequestsEmailStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = DeckRequestsEmailStatus(s)
+	case string:
+		*e = DeckRequestsEmailStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for DeckRequestsEmailStatus: %T", src)
+	}
+	return nil
+}
+
+type NullDeckRequestsEmailStatus struct {
+	DeckRequestsEmailStatus DeckRequestsEmailStatus `json:"deck_requests_email_status"`
+	Valid                   bool                    `json:"valid"` // Valid is true if DeckRequestsEmailStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullDeckRequestsEmailStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.DeckRequestsEmailStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.DeckRequestsEmailStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullDeckRequestsEmailStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.DeckRequestsEmailStatus), nil
+}
+
 type ProjectsStatus string
 
 const (
@@ -331,6 +373,17 @@ type AuthTokens struct {
 	IsUsed    bool                `json:"is_used"`
 	ExpiresAt time.Time           `json:"expires_at"`
 	CreatedAt time.Time           `json:"created_at"`
+}
+
+type DeckRequests struct {
+	ID          string                  `json:"id"`
+	Name        string                  `json:"name"`
+	Email       string                  `json:"email"`
+	Company     string                  `json:"company"`
+	Timeline    string                  `json:"timeline"`
+	EmailStatus DeckRequestsEmailStatus `json:"email_status"`
+	IpAddress   sql.NullString          `json:"ip_address"`
+	CreatedAt   time.Time               `json:"created_at"`
 }
 
 type LandingSections struct {
