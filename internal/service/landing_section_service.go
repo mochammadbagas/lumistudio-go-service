@@ -49,8 +49,10 @@ type LandingSectionServiceInterface interface {
 }
 
 type LandingSectionService struct {
-	repo  repository.LandingSectionRepository
-	keyMu map[string]*sync.Mutex
+	repo       repository.LandingSectionRepository
+	keyMu      map[string]*sync.Mutex
+	onMutateMu sync.RWMutex
+	onMutate   func()
 }
 
 func NewLandingSectionService(repo repository.LandingSectionRepository) *LandingSectionService {
@@ -61,6 +63,22 @@ func NewLandingSectionService(repo repository.LandingSectionRepository) *Landing
 	return &LandingSectionService{
 		repo:  repo,
 		keyMu: keyMu,
+	}
+}
+
+// SetOnMutate registers an optional callback invoked after any successful mutation (e.g. cache invalidation).
+func (s *LandingSectionService) SetOnMutate(fn func()) {
+	s.onMutateMu.Lock()
+	s.onMutate = fn
+	s.onMutateMu.Unlock()
+}
+
+func (s *LandingSectionService) notifyMutated() {
+	s.onMutateMu.RLock()
+	fn := s.onMutate
+	s.onMutateMu.RUnlock()
+	if fn != nil {
+		fn()
 	}
 }
 
@@ -159,6 +177,8 @@ func (s *LandingSectionService) UpdateByKey(ctx context.Context, key string, raw
 	if err := s.repo.Upsert(ctx, rec); err != nil {
 		return nil, nil, err
 	}
+
+	s.notifyMutated()
 
 	return &models.LandingSectionItem{
 		Key:       key,
@@ -499,14 +519,18 @@ func (s *LandingSectionService) saveTypedSection(ctx context.Context, key string
 	if adminUserID != "" {
 		updatedBy = &adminUserID
 	}
-	return s.repo.Upsert(ctx, &models.LandingSectionRecord{
+	if err := s.repo.Upsert(ctx, &models.LandingSectionRecord{
 		ID:           utils.NewULID(),
 		SectionKey:   key,
 		SectionValue: raw,
 		UpdatedBy:    updatedBy,
 		CreatedAt:    now,
 		UpdatedAt:    now,
-	})
+	}); err != nil {
+		return err
+	}
+	s.notifyMutated()
+	return nil
 }
 
 func (s *LandingSectionService) validateAndNormalize(ctx context.Context, key string, rawValue json.RawMessage) (json.RawMessage, []string, error) {

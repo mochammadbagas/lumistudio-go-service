@@ -149,7 +149,7 @@ func TestProjectEndpoints_PublicAndAdminRBAC(t *testing.T) {
 	router := routes.Setup(
 		cfg,
 		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
-		nil, nil,
+		nil, nil, nil,
 		adminHandler,
 		publicHandler,
 		nil,

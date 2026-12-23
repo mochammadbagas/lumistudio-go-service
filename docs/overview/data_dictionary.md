@@ -344,3 +344,15 @@ Stores portfolio case studies and featured projects (`featuredProjects`) with me
 - `updated_at`: `DATETIME` NOT NULL.
 - `deleted_at`: `DATETIME` NULL (Soft delete).
 - Composite Index: `idx_projects_status_deleted_featured_sort (status, deleted_at, is_featured, sort_order)`.
+
+---
+
+### 2.8 Public Landing Aggregator Response (`GET /api/v1/landing`)
+
+Synthesized read model (cached in-memory for 30s; invalidated automatically on mutations to `landing_sections`, `projects`, or `settings`) returning 12 root keys:
+
+- `hero`, `about`, `founderProfile`, `servicesSection`, `numbersSection`, `workflowSection`, `projectsSection`, `clientsSection`: sourced from `landing_sections` with default fallbacks when rows are not yet persisted.
+- `featuredProjects`: published projects where `is_featured = true` (ordered by `sort_order ASC, created_at DESC`), or `[]` when `settings.feature_flags.projects_section_enabled` is `false`.
+- `deckSection`: sourced from `landing_sections` (`deck_section`) with private `deckFileUrl` explicitly omitted.
+- `ctaSection`: copywriting from `landing_sections` (`cta_section`) + `email` injected from `settings.social_links.email`.
+- `footerSection`: `columns` from `landing_sections` (`footer_section`) + `summary` (`settings.site_profile.description`) and `copyright` (`settings.site_profile.footer_text`).
