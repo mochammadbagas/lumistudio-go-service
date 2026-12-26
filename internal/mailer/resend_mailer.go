@@ -68,7 +68,7 @@ func (m *resendMailer) send(ctx context.Context, toEmail, subject, htmlContent s
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		respBody, _ := io.ReadAll(resp.Body)
+		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		return fmt.Errorf("resend API returned status %d: %s", resp.StatusCode, string(respBody))
 	}
 

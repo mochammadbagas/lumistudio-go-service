@@ -460,3 +460,41 @@ func TestAdminUserService_AssignUserRoles_PasswordVerification(t *testing.T) {
 		t.Fatalf("expected ErrCannotDemoteLastSuperAdmin, got %v", err)
 	}
 }
+
+func TestAdminUserService_AssignRoles_NonSuperAdminCannotGrantSuperAdmin(t *testing.T) {
+	userRepo := newMockUserRepo()
+	profileRepo := newMockProfileRepo()
+	roleRepo := newMockRoleRepo()
+	refreshTokenRepo := newMockRefreshTokenRepo()
+	svc := NewAdminUserService(userRepo, profileRepo, roleRepo, refreshTokenRepo)
+	ctx := context.Background()
+
+	saRole := &models.Role{ID: utils.NewULID(), Name: models.RoleSuperAdmin, DisplayName: "Super Admin"}
+	adminRole := &models.Role{ID: utils.NewULID(), Name: models.RoleAdmin, DisplayName: "Admin"}
+	_ = roleRepo.Create(ctx, saRole)
+	_ = roleRepo.Create(ctx, adminRole)
+
+	hash, err := argon2id.CreateHash("caller-pass", argon2id.DefaultParams)
+	if err != nil {
+		t.Fatalf("hash error: %v", err)
+	}
+	callerID := utils.NewULID()
+	targetID := utils.NewULID()
+	_ = userRepo.Create(ctx, &models.User{
+		ID: callerID, Username: "subadmin", Email: "subadmin@example.com",
+		PasswordHash: hash, Role: models.RoleAdmin, Status: models.StatusActive,
+	})
+	_ = userRepo.AssignRole(ctx, callerID, adminRole.ID)
+	_ = userRepo.Create(ctx, &models.User{
+		ID: targetID, Username: "target", Email: "target@example.com",
+		Role: models.RoleUser, Status: models.StatusActive,
+	})
+
+	_, err = svc.AssignUserRoles(ctx, targetID, callerID, models.AssignRolesInput{
+		RoleIDs:  []string{saRole.ID},
+		Password: "caller-pass",
+	})
+	if !errors.Is(err, ErrOnlySuperAdminCanManageSuperAdmin) {
+		t.Fatalf("expected ErrOnlySuperAdminCanManageSuperAdmin, got %v", err)
+	}
+}

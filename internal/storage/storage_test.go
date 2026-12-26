@@ -164,3 +164,14 @@ func TestLocalStorage_ExternalURLIgnored(t *testing.T) {
 		t.Errorf("expected no error for empty URL delete, got %v", err)
 	}
 }
+
+func TestFactory_ProdFailFast(t *testing.T) {
+	_, err := storage.NewWithError(&config.Config{
+		AppEnv:        "production",
+		StorageDriver: "r2",
+		S3Bucket:      "",
+	})
+	if err == nil {
+		t.Fatal("expected error in production when STORAGE_DRIVER=r2 and S3 credentials are incomplete")
+	}
+}

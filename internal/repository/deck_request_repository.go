@@ -19,6 +19,7 @@ type DeckRequestRepository interface {
 	Create(ctx context.Context, req *models.DeckRequest) error
 	GetByID(ctx context.Context, id string) (*models.DeckRequest, error)
 	UpdateEmailStatus(ctx context.Context, id string, status string) error
+	HasRecentByEmail(ctx context.Context, email string, since time.Time) (bool, error)
 	ListAdmin(ctx context.Context, filter models.DeckRequestFilter) ([]models.DeckRequest, int64, error)
 }
 
@@ -83,6 +84,23 @@ func (r *sqlDeckRequestRepository) UpdateEmailStatus(ctx context.Context, id str
 		EmailStatus: sqlc.DeckRequestsEmailStatus(status),
 		ID:          id,
 	})
+}
+
+func (r *sqlDeckRequestRepository) HasRecentByEmail(ctx context.Context, email string, since time.Time) (bool, error) {
+	var exists int
+	err := r.db.QueryRowContext(
+		ctx,
+		"SELECT 1 FROM deck_requests WHERE email = ? AND created_at >= ? LIMIT 1",
+		strings.TrimSpace(email),
+		since.UTC(),
+	).Scan(&exists)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
 }
 
 func (r *sqlDeckRequestRepository) ListAdmin(ctx context.Context, filter models.DeckRequestFilter) ([]models.DeckRequest, int64, error) {

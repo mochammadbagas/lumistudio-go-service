@@ -3,6 +3,8 @@ package utils
 import (
 	"testing"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
 func TestJWT_AccessTokenGenerationAndValidation(t *testing.T) {
@@ -56,6 +58,24 @@ func TestJWT_AccessTokenGenerationAndValidation(t *testing.T) {
 	_, err = ValidateAccessToken(secret, expiredTokenStr)
 	if err == nil {
 		t.Error("expected error for expired token, got nil")
+	}
+
+	// Test invalid issuer
+	wrongIssuerToken := jwt.NewWithClaims(jwt.SigningMethodHS256, JWTClaims{
+		UserID: userID,
+		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    "other-service",
+			Subject:   userID,
+			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
+			ExpiresAt: jwt.NewNumericDate(time.Now().UTC().Add(ttl)),
+		},
+	})
+	wrongIssuerStr, err := wrongIssuerToken.SignedString([]byte(secret))
+	if err != nil {
+		t.Fatalf("failed to sign wrong issuer token: %v", err)
+	}
+	if _, err := ValidateAccessToken(secret, wrongIssuerStr); err == nil {
+		t.Error("expected error for wrong issuer token, got nil")
 	}
 }
 

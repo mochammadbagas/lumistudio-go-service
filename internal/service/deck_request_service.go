@@ -14,10 +14,16 @@ import (
 	"github.com/mochammadbagas/lumistudio-go-service/internal/utils"
 )
 
-const defaultDeckMailTimeout = 10 * time.Second
+const (
+	defaultDeckMailTimeout   = 10 * time.Second
+	defaultDeckEmailCooldown = 5 * time.Minute
+)
 
 // ErrDeckFileNotConfigured is returned when no portfolio deck PDF has been uploaded yet.
 var ErrDeckFileNotConfigured = errors.New("portfolio deck file is not configured")
+
+// ErrDeckRequestCooldown is returned when the same email recently submitted a deck request.
+var ErrDeckRequestCooldown = errors.New("a deck request for this email was submitted recently; please wait before trying again")
 
 // DeckRequestServiceInterface defines the contract for portfolio deck lead submissions.
 type DeckRequestServiceInterface interface {
@@ -64,6 +70,15 @@ func (s *DeckRequestService) Submit(ctx context.Context, input models.CreateDeck
 	deckURL, err := s.resolveDeckFileURL(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	since := time.Now().UTC().Add(-defaultDeckEmailCooldown)
+	recent, err := s.deckRequestRepo.HasRecentByEmail(ctx, input.Email, since)
+	if err != nil {
+		return nil, err
+	}
+	if recent {
+		return nil, ErrDeckRequestCooldown
 	}
 
 	var ipPtr *string

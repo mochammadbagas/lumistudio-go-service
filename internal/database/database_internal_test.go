@@ -211,3 +211,23 @@ func TestSeedLandingSections_TransactionalInsertIgnoreIdempotent(t *testing.T) {
 			activeFakeSeedState.commits, activeFakeSeedState.rollbacks)
 	}
 }
+
+func TestBuildDSN_MultiStatementsIsolation(t *testing.T) {
+	cfg := &config.Config{
+		DBUser:     "app",
+		DBPassword: "secret",
+		DBHost:     "127.0.0.1",
+		DBPort:     "3306",
+		DBName:     "lumistudio",
+	}
+
+	migDSN := buildDSN(cfg, true)
+	if !strings.Contains(migDSN, "multiStatements=true") {
+		t.Fatalf("expected migration DSN to include multiStatements=true, got %q", migDSN)
+	}
+
+	runtimeDSN := buildDSN(cfg, false)
+	if !strings.Contains(runtimeDSN, "multiStatements=false") {
+		t.Fatalf("expected runtime DSN to include multiStatements=false, got %q", runtimeDSN)
+	}
+}

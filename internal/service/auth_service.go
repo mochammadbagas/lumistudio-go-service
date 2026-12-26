@@ -386,7 +386,11 @@ func (s *AuthService) LogoutAll(ctx context.Context, userID string) error {
 	if userID == "" {
 		return nil
 	}
-	return s.refreshTokenRepo.RevokeAllForUser(ctx, userID)
+	if err := s.refreshTokenRepo.RevokeAllForUser(ctx, userID); err != nil {
+		return err
+	}
+	utils.InvalidateUserTokens(userID)
+	return nil
 }
 
 func (s *AuthService) ChangePassword(ctx context.Context, userID string, input models.ChangePasswordInput) error {
@@ -422,8 +426,12 @@ func (s *AuthService) ChangePassword(ctx context.Context, userID string, input m
 		return err
 	}
 
-	// Revoke all active refresh tokens for this user
-	return s.refreshTokenRepo.RevokeAllForUser(ctx, userID)
+	// Revoke all active refresh tokens and invalidate existing access tokens for this user
+	if err := s.refreshTokenRepo.RevokeAllForUser(ctx, userID); err != nil {
+		return err
+	}
+	utils.InvalidateUserTokens(userID)
+	return nil
 }
 
 func (s *AuthService) ForgotPassword(ctx context.Context, input models.ForgotPasswordInput) error {
@@ -520,8 +528,12 @@ func (s *AuthService) ResetPassword(ctx context.Context, input models.ResetPassw
 		return err
 	}
 
-	// Revoke all active sessions
-	return s.refreshTokenRepo.RevokeAllForUser(ctx, storedToken.UserID)
+	// Revoke all active sessions and invalidate existing access tokens
+	if err := s.refreshTokenRepo.RevokeAllForUser(ctx, storedToken.UserID); err != nil {
+		return err
+	}
+	utils.InvalidateUserTokens(storedToken.UserID)
+	return nil
 }
 
 func (s *AuthService) SendVerification(ctx context.Context, userID string) error {

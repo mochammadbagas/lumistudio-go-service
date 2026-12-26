@@ -217,6 +217,9 @@ func isActiveAdminOrSuperAdmin(ctx context.Context, jwtSecret, authHeader string
 	if err != nil || claims == nil || claims.UserID == "" {
 		return false
 	}
+	if utils.IsUserTokenRevoked(claims.UserID, claims.IssuedAt) {
+		return false
+	}
 	entry, err := loadUserPermEntry(ctx, claims.UserID, userRepo)
 	if err != nil || !entry.active {
 		return false

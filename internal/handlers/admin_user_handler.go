@@ -179,6 +179,10 @@ func (h *AdminUserHandler) AssignRoles(w http.ResponseWriter, r *http.Request) {
 			utils.ErrorCode(w, http.StatusForbidden, "CANNOT_DEMOTE_LAST_SUPER_ADMIN", err.Error())
 			return
 		}
+		if errors.Is(err, service.ErrOnlySuperAdminCanManageSuperAdmin) {
+			utils.ErrorCode(w, http.StatusForbidden, "SUPER_ADMIN_REQUIRED", err.Error())
+			return
+		}
 		utils.ValidationError(w, err)
 		return
 	}

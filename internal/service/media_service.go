@@ -163,11 +163,7 @@ func (s *MediaService) Delete(ctx context.Context, id string) error {
 		return repository.ErrMediaInUse
 	}
 
-	if err := s.mediaRepo.Delete(ctx, id); err != nil {
-		return err
-	}
-
-	// Remove physical file from storage
+	// Remove physical file from storage before deleting DB row to avoid orphaned objects on storage errors
 	if err := s.store.Delete(ctx, media.StorageKey); err != nil {
 		slog.ErrorContext(ctx, "failed to delete media file from storage",
 			slog.String("media_id", id),
@@ -175,6 +171,10 @@ func (s *MediaService) Delete(ctx context.Context, id string) error {
 			slog.Any("error", err),
 		)
 		return fmt.Errorf("failed to delete media file from storage: %w", err)
+	}
+
+	if err := s.mediaRepo.Delete(ctx, id); err != nil {
+		return err
 	}
 	return nil
 }

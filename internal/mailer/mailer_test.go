@@ -68,3 +68,14 @@ func TestMailerFactory(t *testing.T) {
 		t.Fatal("expected ResendMailer to be non-nil")
 	}
 }
+
+func TestMailerFactory_ProdFailFast(t *testing.T) {
+	_, err := mailer.NewWithError(&config.Config{
+		AppEnv:       "production",
+		MailerDriver: "resend",
+		ResendAPIKey: "",
+	})
+	if err == nil {
+		t.Fatal("expected error in production when MAILER_DRIVER=resend and RESEND_API_KEY is empty")
+	}
+}

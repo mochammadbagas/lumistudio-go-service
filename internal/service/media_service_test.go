@@ -115,11 +115,14 @@ func TestMediaService_StorageDiskFallbackAndDeleteErrorAndOffsetClamp(t *testing
 		t.Fatalf("expected offset clamped to %d, got %d", math.MaxInt32, repo.lastListOffset)
 	}
 
-	// 3. store.Delete failure must not be silently swallowed (AUD-06)
+	// 3. store.Delete failure must not be silently swallowed and must keep DB row intact (AUD-06, REL-01)
 	expectedErr := errors.New("permission denied removing object")
 	failSvc := NewMediaService(repo, failingDeleteStorage{deleteErr: expectedErr}, cfg)
 	err = failSvc.Delete(context.Background(), uploaded.ID)
 	if !errors.Is(err, expectedErr) {
 		t.Fatalf("expected storage delete error to propagate, got %v", err)
+	}
+	if _, getErr := repo.GetByID(context.Background(), uploaded.ID); getErr != nil {
+		t.Fatalf("expected DB media record to remain intact when storage delete fails, got %v", getErr)
 	}
 }

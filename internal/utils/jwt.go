@@ -80,7 +80,7 @@ func ValidateAccessToken(secret string, tokenStr string) (*JWTClaims, error) {
 			return nil, fmt.Errorf("invalid signing method: %v", t.Header["alg"])
 		}
 		return []byte(secret), nil
-	})
+	}, jwt.WithIssuer(JWTIssuer))
 
 	if err != nil {
 		return nil, ErrInvalidToken

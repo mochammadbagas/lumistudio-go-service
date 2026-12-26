@@ -26,10 +26,26 @@ func Init(cfg *config.Config, fresh bool) (*sql.DB, error) {
 		slog.Warn("Notice: Automatic database creation check bypassed or failed", slog.String("database", cfg.DBName), slog.String("error", err.Error()))
 	}
 
-	// DSN format with UTC timezone, parseTime=true, utf8mb4 charset, and multiStatements=true (required by golang-migrate to run multi-query migration files)
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&collation=utf8mb4_0900_ai_ci&parseTime=true&loc=UTC&time_zone='%%2B00:00'&multiStatements=true",
-		cfg.DBUser, cfg.DBPassword, cfg.DBHost, cfg.DBPort, cfg.DBName,
-	)
+	// Run migrations on a dedicated connection with multiStatements=true, then close it
+	migrationDSN := buildDSN(cfg, true)
+	migDB, err := sql.Open("mysql", migrationDSN)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open migration database connection: %w", err)
+	}
+	if err := migDB.Ping(); err != nil {
+		_ = migDB.Close()
+		return nil, fmt.Errorf("failed to ping MySQL server for migrations: %w", err)
+	}
+	if err := RunMigrations(migDB, cfg.DBName, fresh); err != nil {
+		_ = migDB.Close()
+		return nil, fmt.Errorf("failed to run database migrations: %w", err)
+	}
+	if err := migDB.Close(); err != nil {
+		slog.Warn("Failed to close dedicated migration database connection", slog.Any("error", err))
+	}
+
+	// Main runtime connection pool keeps multiStatements=false for defense-in-depth
+	dsn := buildDSN(cfg, false)
 
 	slog.Info("Connecting to MySQL database...", slog.String("host", cfg.DBHost), slog.String("port", cfg.DBPort), slog.String("database", cfg.DBName))
 	db, err := sql.Open("mysql", dsn)
@@ -45,20 +61,23 @@ func Init(cfg *config.Config, fresh bool) (*sql.DB, error) {
 
 	// Verify connection
 	if err := db.Ping(); err != nil {
+		_ = db.Close()
 		return nil, fmt.Errorf("failed to ping MySQL server: %w", err)
-	}
-
-	// Run migrations
-	if err := RunMigrations(db, cfg.DBName, fresh); err != nil {
-		return nil, fmt.Errorf("failed to run database migrations: %w", err)
 	}
 
 	// Seed initial data if empty
 	if err := Seed(db, cfg); err != nil {
+		_ = db.Close()
 		return nil, fmt.Errorf("failed to run database seeder: %w", err)
 	}
 
 	return db, nil
+}
+
+func buildDSN(cfg *config.Config, multiStatements bool) string {
+	return fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&collation=utf8mb4_0900_ai_ci&parseTime=true&loc=UTC&time_zone='%%2B00:00'&multiStatements=%t",
+		cfg.DBUser, cfg.DBPassword, cfg.DBHost, cfg.DBPort, cfg.DBName, multiStatements,
+	)
 }
 
 // ensureDatabaseExists connects to the MySQL instance without a database selected

@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/mochammadbagas/lumistudio-go-service/internal/models"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/repository"
@@ -42,6 +44,15 @@ func (m *memDeckRequestRepo) UpdateEmailStatus(ctx context.Context, id string, s
 		}
 	}
 	return repository.ErrDeckRequestNotFound
+}
+
+func (m *memDeckRequestRepo) HasRecentByEmail(ctx context.Context, email string, since time.Time) (bool, error) {
+	for _, item := range m.items {
+		if strings.EqualFold(item.Email, strings.TrimSpace(email)) && !item.CreatedAt.Before(since) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func (m *memDeckRequestRepo) ListAdmin(ctx context.Context, filter models.DeckRequestFilter) ([]models.DeckRequest, int64, error) {
@@ -240,5 +251,32 @@ func TestDeckRequestService_ListAdmin(t *testing.T) {
 	}
 	if repo.lastFilter != filter {
 		t.Errorf("expected filter %+v to be forwarded, got %+v", filter, repo.lastFilter)
+	}
+}
+
+func TestDeckRequestService_EmailCooldown(t *testing.T) {
+	deckURL := "https://cdn.example.com/deck.pdf"
+	rawDeck, _ := json.Marshal(models.DeckSection{DeckFileUrl: &deckURL})
+	repo := &memDeckRequestRepo{}
+	mail := &recordingMailer{}
+	svc := NewDeckRequestService(repo, &stubDeckLandingRepo{
+		record: &models.LandingSectionRecord{
+			SectionKey:   models.LandingSectionDeckSection,
+			SectionValue: rawDeck,
+		},
+	}, &stubDeckSettingSvc{email: "studio@example.com"}, mail, "admin@example.com")
+
+	input := models.CreateDeckRequestInput{
+		Name:  "Siti",
+		Email: "siti@example.com",
+	}
+	if _, err := svc.Submit(context.Background(), input, "127.0.0.1"); err != nil {
+		t.Fatalf("first submit failed: %v", err)
+	}
+	if _, err := svc.Submit(context.Background(), input, "127.0.0.2"); !errors.Is(err, ErrDeckRequestCooldown) {
+		t.Fatalf("expected ErrDeckRequestCooldown on second submit within cooldown, got %v", err)
+	}
+	if mail.deckCalls != 1 {
+		t.Fatalf("expected only 1 visitor email sent, got %d", mail.deckCalls)
 	}
 }

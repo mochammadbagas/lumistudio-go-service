@@ -110,6 +110,14 @@ func TestMaintenanceModeMiddleware(t *testing.T) {
 		userToken, _ := utils.GenerateAccessToken(jwtSecret, time.Minute*15, "01ARZ3NDEKTSV4RRFFQ69G5FA3", "usr", "usr@test.com", models.RoleUser, models.RoleUser)
 		suspendedAdminToken, _ := utils.GenerateAccessToken(jwtSecret, time.Minute*15, "01ARZ3NDEKTSV4RRFFQ69G5FA4", "susp", "susp@test.com", models.RoleAdmin, models.RoleAdmin)
 
+		// Revoked admin token must not bypass maintenance mode
+		revokedAdminID := "01ARZ3NDEKTSV4RRFFQ69G5FA5"
+		repo.users[revokedAdminID] = &models.User{ID: revokedAdminID, Status: models.StatusActive}
+		repo.roles[revokedAdminID] = []string{models.RoleAdmin}
+		revokedAdminToken, _ := utils.GenerateAccessToken(jwtSecret, time.Minute*15, revokedAdminID, "rev", "rev@test.com", models.RoleAdmin, models.RoleAdmin)
+		utils.SetUserTokensValidAfter(revokedAdminID, time.Now().UTC().Add(2*time.Second))
+		defer utils.ClearUserTokenInvalidation(revokedAdminID)
+
 		mw := middleware.MaintenanceMode(mockMaintenanceProvider{
 			state: models.MaintenanceModeSetting{Enabled: true, RetryAfterSeconds: 600},
 		}, jwtSecret, repo)(okHandler)
@@ -124,6 +132,7 @@ func TestMaintenanceModeMiddleware(t *testing.T) {
 			{"invalid token", "Bearer invalid.jwt.token", http.StatusServiceUnavailable, "no-store"},
 			{"regular user token", "Bearer " + userToken, http.StatusServiceUnavailable, "no-store"},
 			{"suspended admin token", "Bearer " + suspendedAdminToken, http.StatusServiceUnavailable, "no-store"},
+			{"revoked admin token", "Bearer " + revokedAdminToken, http.StatusServiceUnavailable, "no-store"},
 			{"active admin token", "Bearer " + adminToken, http.StatusOK, "private, no-store"},
 			{"active super_admin token", "Bearer " + superAdminToken, http.StatusOK, "private, no-store"},
 		}

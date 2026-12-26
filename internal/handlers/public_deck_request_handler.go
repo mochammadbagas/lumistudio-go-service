@@ -38,6 +38,10 @@ func (h *PublicDeckRequestHandler) Create(w http.ResponseWriter, r *http.Request
 			utils.ErrorCode(w, http.StatusServiceUnavailable, "DECK_NOT_AVAILABLE", "portfolio deck is currently unavailable")
 			return
 		}
+		if errors.Is(err, service.ErrDeckRequestCooldown) {
+			utils.ErrorCode(w, http.StatusTooManyRequests, "RATE_LIMIT_EXCEEDED", err.Error())
+			return
+		}
 		var verrs utils.ValidationErrors
 		if errors.As(err, &verrs) {
 			utils.ValidationError(w, verrs)

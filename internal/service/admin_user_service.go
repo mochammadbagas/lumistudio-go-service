@@ -9,15 +9,17 @@ import (
 	"github.com/mochammadbagas/lumistudio-go-service/internal/middleware"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/models"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/repository"
+	"github.com/mochammadbagas/lumistudio-go-service/internal/utils"
 )
 
 var (
 	ErrCannotDeleteLastSuperAdmin     = errors.New("cannot delete the last active Super Admin")
 	ErrCannotDeactivateLastSuperAdmin = errors.New("cannot deactivate the last active Super Admin")
 	ErrCannotDemoteLastSuperAdmin     = errors.New("cannot revoke Super Admin role from the last active Super Admin")
-	ErrCannotDeleteSelf               = errors.New("cannot delete your own account")
-	ErrUserHasAssociatedData          = errors.New("cannot delete user with associated articles, media, or revisions")
-	ErrInvalidAdminPassword           = errors.New("Password konfirmasi salah")
+	ErrCannotDeleteSelf                  = errors.New("cannot delete your own account")
+	ErrUserHasAssociatedData             = errors.New("cannot delete user with associated articles, media, or revisions")
+	ErrInvalidAdminPassword              = errors.New("incorrect confirmation password")
+	ErrOnlySuperAdminCanManageSuperAdmin = errors.New("only a Super Admin can assign or revoke the Super Admin role")
 )
 
 type AdminUserServiceInterface interface {
@@ -197,9 +199,12 @@ func (s *AdminUserService) UpdateUserStatus(ctx context.Context, id string, inpu
 		return nil, err
 	}
 
-	// Revoke sessions when account is deactivated or suspended (SEC-08)
-	if input.Status != models.StatusActive && s.refreshTokenRepo != nil {
-		_ = s.refreshTokenRepo.RevokeAllForUser(ctx, id)
+	// Revoke sessions and access tokens when account is deactivated or suspended (SEC-08)
+	if input.Status != models.StatusActive {
+		if s.refreshTokenRepo != nil {
+			_ = s.refreshTokenRepo.RevokeAllForUser(ctx, id)
+		}
+		utils.InvalidateUserTokens(id)
 	}
 	middleware.ClearUserPermissionCache(id)
 
@@ -254,6 +259,17 @@ func (s *AdminUserService) AssignUserRoles(ctx context.Context, id string, admin
 		isCurrentlySuperAdmin = (user.Role == models.RoleSuperAdmin)
 	}
 
+	// Defense-in-depth: only a caller holding super_admin may grant or revoke the super_admin role
+	if isCurrentlySuperAdmin != willHaveSuperAdmin {
+		callerIsSuperAdmin, _ := s.userRepo.CheckUserHasRole(ctx, adminUserID, models.RoleSuperAdmin)
+		if !callerIsSuperAdmin {
+			callerIsSuperAdmin = (adminUser.Role == models.RoleSuperAdmin)
+		}
+		if !callerIsSuperAdmin {
+			return nil, ErrOnlySuperAdminCanManageSuperAdmin
+		}
+	}
+
 	if isCurrentlySuperAdmin && !willHaveSuperAdmin && user.Status == models.StatusActive {
 		remaining, err := s.userRepo.CountActiveSuperAdminsExcluding(ctx, id)
 		if err != nil {
@@ -268,10 +284,11 @@ func (s *AdminUserService) AssignUserRoles(ctx context.Context, id string, admin
 		return nil, err
 	}
 
-	// Invalidate user permission cache and revoke all active sessions so stale JWT claims cannot be refreshed (SEC-07)
+	// Invalidate user permission cache and revoke all active sessions & access tokens so stale JWT claims cannot be used (SEC-07)
 	if s.refreshTokenRepo != nil {
 		_ = s.refreshTokenRepo.RevokeAllForUser(ctx, id)
 	}
+	utils.InvalidateUserTokens(id)
 	middleware.ClearUserPermissionCache(id)
 
 	return s.GetUserDetail(ctx, id)
@@ -311,10 +328,11 @@ func (s *AdminUserService) DeleteUser(ctx context.Context, id string) error {
 		return ErrUserHasAssociatedData
 	}
 
-	// Revoke sessions before account deletion (SEC-08)
+	// Revoke sessions and access tokens before account deletion (SEC-08)
 	if s.refreshTokenRepo != nil {
 		_ = s.refreshTokenRepo.RevokeAllForUser(ctx, id)
 	}
+	utils.InvalidateUserTokens(id)
 	middleware.ClearUserPermissionCache(id)
 
 	return s.userRepo.Delete(ctx, id)

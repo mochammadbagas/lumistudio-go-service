@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"path/filepath"
 	"strings"
 
@@ -137,14 +138,42 @@ func (s *s3Storage) Delete(ctx context.Context, fileURLOrKey string) error {
 }
 
 func (s *s3Storage) isManagedURL(fileURLOrKey string) bool {
-	if s.publicURL != "" && strings.HasPrefix(fileURLOrKey, s.publicURL) {
-		return true
+	parsed, err := url.Parse(fileURLOrKey)
+	if err != nil || parsed.Host == "" {
+		return false
 	}
-	if s.endpoint != "" && strings.Contains(fileURLOrKey, s.endpoint) {
-		return true
+
+	if s.publicURL != "" {
+		if pub, err := url.Parse(s.publicURL); err == nil && pub.Host != "" {
+			pubPrefix := strings.TrimRight(pub.Path, "/") + "/"
+			if strings.EqualFold(parsed.Scheme, pub.Scheme) &&
+				strings.EqualFold(parsed.Host, pub.Host) &&
+				strings.HasPrefix(parsed.Path, pubPrefix) {
+				return true
+			}
+		}
 	}
-	if s.bucket != "" && strings.Contains(fileURLOrKey, s.bucket) {
-		return true
+
+	if s.endpoint != "" && s.bucket != "" {
+		if ep, err := url.Parse(s.endpoint); err == nil && ep.Host != "" {
+			epPrefix := strings.TrimRight(ep.Path, "/") + "/" + s.bucket + "/"
+			if strings.EqualFold(parsed.Scheme, ep.Scheme) &&
+				strings.EqualFold(parsed.Host, ep.Host) &&
+				strings.HasPrefix(parsed.Path, epPrefix) {
+				return true
+			}
+		}
 	}
+
+	if s.bucket != "" {
+		host := strings.ToLower(parsed.Host)
+		bucket := strings.ToLower(s.bucket)
+		if host == bucket+".s3.amazonaws.com" ||
+			((strings.HasPrefix(host, bucket+".s3.") || strings.HasPrefix(host, bucket+".s3-")) &&
+				strings.HasSuffix(host, ".amazonaws.com")) {
+			return true
+		}
+	}
+
 	return false
 }

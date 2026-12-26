@@ -70,10 +70,18 @@ func main() {
 	settingRepo := repository.NewSettingRepository(db)
 
 	// 6. Initialize Mailer (Pluggable: LogMailer for Dev / ResendMailer for Prod)
-	mailSvc := mailer.New(cfg)
+	mailSvc, err := mailer.NewWithError(cfg)
+	if err != nil {
+		slog.Error("FATAL: Failed to initialize mailer", slog.Any("error", err))
+		os.Exit(1)
+	}
 
 	// 7. Initialize Storage (Pluggable: LocalStorage for Dev / S3 or Cloudflare R2 for Prod)
-	storageSvc := storage.New(cfg)
+	storageSvc, err := storage.NewWithError(cfg)
+	if err != nil {
+		slog.Error("FATAL: Failed to initialize storage", slog.Any("error", err))
+		os.Exit(1)
+	}
 
 	// 8. Initialize Services (Business Logic Layer)
 	authSvc := service.NewAuthService(userRepo, profileRepo, refreshTokenRepo, authTokenRepo, mailSvc, cfg, roleRepo)
