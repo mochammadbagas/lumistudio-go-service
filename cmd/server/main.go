@@ -95,6 +95,8 @@ func main() {
 	landingSectionSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
 	projectSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
 	settingSvc.SetOnMutate(landingAggregatorSvc.InvalidateCache)
+	deckRequestRepo := repository.NewDeckRequestRepository(db)
+	deckRequestSvc := service.NewDeckRequestService(deckRequestRepo, landingSectionRepo, settingSvc, mailSvc, cfg.AdminEmail)
 
 	// 9. Initialize HTTP Handlers
 	authHandler := handlers.NewAuthHandler(authSvc, cfg)
@@ -113,6 +115,8 @@ func main() {
 	publicLandingHandler := handlers.NewPublicLandingHandler(landingAggregatorSvc)
 	adminProjectHandler := handlers.NewAdminProjectHandler(projectSvc)
 	publicProjectHandler := handlers.NewPublicProjectHandler(projectSvc)
+	publicDeckRequestHandler := handlers.NewPublicDeckRequestHandler(deckRequestSvc)
+	adminDeckRequestHandler := handlers.NewAdminDeckRequestHandler(deckRequestSvc)
 
 	// 10. Setup Chi HTTP Router
 	router := routes.Setup(
@@ -133,6 +137,8 @@ func main() {
 		publicLandingHandler,
 		adminProjectHandler,
 		publicProjectHandler,
+		publicDeckRequestHandler,
+		adminDeckRequestHandler,
 		settingSvc,
 		userRepo,
 		db,

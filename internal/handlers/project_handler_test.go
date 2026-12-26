@@ -153,6 +153,8 @@ func TestProjectEndpoints_PublicAndAdminRBAC(t *testing.T) {
 		adminHandler,
 		publicHandler,
 		nil,
+		nil,
+		nil,
 		userRepo,
 	)
 

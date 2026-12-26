@@ -65,7 +65,7 @@ func TestPublicLandingHandler_Get(t *testing.T) {
 		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
 		nil, nil,
 		publicLandingHandler,
-		nil, nil, nil, nil,
+		nil, nil, nil, nil, nil, nil,
 	)
 
 	// 1. Success 200 OK without authentication

@@ -1551,6 +1551,32 @@
               "raw": "{{baseUrl}}/api/v1/landing"
             }
           }
+        },
+        {
+          "name": "4.12 Submit Portfolio Deck Request",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"company\": \"PT Contoh Kreatif\",\n  \"timeline\": \"1 – 2 Months\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "deck-requests"],
+              "raw": "{{baseUrl}}/api/v1/deck-requests"
+            }
+          }
         }
       ],
       "name": "4. Public Content"
@@ -2875,6 +2901,45 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "admin", "landing", "deck", "file"],
               "raw": "{{baseUrl}}/api/v1/admin/landing/deck/file"
+            }
+          }
+        },
+        {
+          "name": "8.20 List Portfolio Deck Requests (Leads)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{accessToken}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "method": "GET",
+            "url": {
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "deck-requests"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "email_status",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/deck-requests?page=1&limit=20&search=&email_status="
             }
           }
         }

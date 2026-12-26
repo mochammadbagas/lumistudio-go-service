@@ -356,3 +356,19 @@ Synthesized read model (cached in-memory for 30s; invalidated automatically on m
 - `deckSection`: sourced from `landing_sections` (`deck_section`) with private `deckFileUrl` explicitly omitted.
 - `ctaSection`: copywriting from `landing_sections` (`cta_section`) + `email` injected from `settings.social_links.email`.
 - `footerSection`: `columns` from `landing_sections` (`footer_section`) + `summary` (`settings.site_profile.description`) and `copyright` (`settings.site_profile.footer_text`).
+
+---
+
+### 2.9 `deck_requests`
+
+Stores lead submissions from the `"Request Full Deck"` modal on the landing page.
+
+- `id`: `CHAR(26)` PK (ULID).
+- `name`: `VARCHAR(120)` NOT NULL.
+- `email`: `VARCHAR(255)` NOT NULL.
+- `company`: `VARCHAR(150)` NOT NULL DEFAULT `''`.
+- `timeline`: `VARCHAR(100)` NOT NULL DEFAULT `''`.
+- `email_status`: `ENUM('sent', 'failed')` NOT NULL DEFAULT `'sent'`.
+- `ip_address`: `VARCHAR(45)` NULL.
+- `created_at`: `DATETIME` NOT NULL.
+- Indexes: `idx_deck_requests_email (email)`, `idx_deck_requests_created (created_at)`.

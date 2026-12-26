@@ -40,6 +40,8 @@ func Setup(
 	publicLandingHandler *handlers.PublicLandingHandler,
 	adminProjectHandler *handlers.AdminProjectHandler,
 	publicProjectHandler *handlers.PublicProjectHandler,
+	publicDeckRequestHandler *handlers.PublicDeckRequestHandler,
+	adminDeckRequestHandler *handlers.AdminDeckRequestHandler,
 	settingSvc service.SettingServiceInterface,
 	userRepo repository.UserRepository,
 	sqlDB ...*sql.DB,
@@ -149,6 +151,18 @@ func Setup(
 		if publicProjectHandler != nil {
 			v1.Get("/projects", publicProjectHandler.List)
 			v1.Get("/projects/{slug}", publicProjectHandler.Get)
+		}
+
+		if publicDeckRequestHandler != nil {
+			deckRequestLimiter := httprate.LimitBy(
+				5,
+				time.Minute,
+				clientIPKey,
+				httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
+					utils.ErrorCode(w, http.StatusTooManyRequests, "RATE_LIMIT_EXCEEDED", "too many deck requests, please try again later")
+				}),
+			)
+			v1.With(deckRequestLimiter).Post("/deck-requests", publicDeckRequestHandler.Create)
 		}
 
 		// Shared rate limiter for sensitive authentication & token verification endpoints
@@ -314,6 +328,11 @@ func Setup(
 				admin.With(middleware.RequirePermission("projects.read", userRepo)).Get("/projects/{id}", adminProjectHandler.Get)
 				admin.With(middleware.RequirePermission("projects.update", userRepo)).Put("/projects/{id}", adminProjectHandler.Update)
 				admin.With(middleware.RequirePermission("projects.delete", userRepo)).Delete("/projects/{id}", adminProjectHandler.Delete)
+			}
+
+			// Private Portfolio Deck Requests (Leads) Management
+			if adminDeckRequestHandler != nil {
+				admin.With(middleware.RequirePermission("landing.read", userRepo)).Get("/deck-requests", adminDeckRequestHandler.List)
 			}
 		})
 	})
