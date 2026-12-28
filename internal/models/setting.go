@@ -265,13 +265,13 @@ func DefaultPublicSettings() PublicSettingsResponse {
 	return PublicSettingsResponse{
 		SiteProfile: SiteProfileSetting{
 			SiteName:    "Lumi Studio",
-			Tagline:     "Engineering, Architecture & Personal Notes",
-			Description: "Personal website and technical journal.",
+			Tagline:     "Creative & Digital Studio",
+			Description: "Helping ambitious brands stand out through bold visual storytelling, social media strategy, and impactful design.",
 			FooterText:  "All rights reserved.",
 		},
 		SEODefaults: SEODefaultsSetting{
 			TitleTemplate:          "%s | Lumi Studio",
-			DefaultMetaDescription: "Technical articles, tutorials, and engineering notes.",
+			DefaultMetaDescription: "Lumi Studio is a creative and digital studio specializing in visual storytelling, branding, social media strategy, and digital design.",
 			AllowIndexing:          true,
 		},
 		SocialLinks: SocialLinksSetting{},

@@ -2,20 +2,18 @@ package database
 
 import (
 	"database/sql"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"strings"
 	"time"
 
 	"github.com/mochammadbagas/lumistudio-go-service/internal/config"
-	"github.com/mochammadbagas/lumistudio-go-service/internal/models"
 	"github.com/mochammadbagas/lumistudio-go-service/internal/utils"
 
 	"github.com/alexedwards/argon2id"
 )
 
-// Seed populates the database with initial admin, roles, permissions, categories, tags, and sample articles.
+// Seed populates the database with initial RBAC master data and administrator account.
 func Seed(db *sql.DB, cfg *config.Config) error {
 	now := time.Now().UTC()
 
@@ -72,254 +70,8 @@ func Seed(db *sql.DB, cfg *config.Config) error {
 		}
 
 		slog.Info("Administrator account created successfully", slog.String("email", cfg.AdminEmail), slog.String("id", adminID))
-	} else {
-		// Read-only lookup purely for article author attribution if sample articles need seeding; never alter roles on restart.
-		if err := db.QueryRow("SELECT id FROM users WHERE email = ? LIMIT 1", cfg.AdminEmail).Scan(&adminID); err != nil {
-			_ = db.QueryRow("SELECT id FROM users ORDER BY created_at ASC LIMIT 1").Scan(&adminID)
-		}
 	}
 
-	var categoryCount int64
-	if err := db.QueryRow("SELECT COUNT(*) FROM article_categories").Scan(&categoryCount); err != nil {
-		return err
-	}
-
-	// 3. Seed Categories, Tags & Articles if empty
-	if categoryCount == 0 {
-		slog.Info("Seeding initial categories, tags, and sample articles with ULID...")
-
-		cat1ID := utils.NewULID()
-		_, err := db.Exec("INSERT INTO article_categories (id, name, slug, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-			cat1ID, "Software Engineering", "software-engineering", "System design, distributed systems, and best practices.", now, now)
-		if err != nil {
-			return err
-		}
-
-		cat2ID := utils.NewULID()
-		_, err = db.Exec("INSERT INTO article_categories (id, name, slug, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-			cat2ID, "Tutorials & Tech", "tutorials-tech", "Step-by-step programming guides and tutorials.", now, now)
-		if err != nil {
-			return err
-		}
-
-		cat3ID := utils.NewULID()
-		_, err = db.Exec("INSERT INTO article_categories (id, name, slug, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-			cat3ID, "Personal Journey", "personal-journey", "Reflections, career advice, and engineering notes.", now, now)
-		if err != nil {
-			return err
-		}
-
-		// Seed Sample Tags
-		tagMap := make(map[string]string)
-		initialTags := []string{"Go", "MySQL", "REST API", "Backend", "Career", "Performance"}
-		for _, tName := range initialTags {
-			tID := utils.NewULID()
-			tSlug := utils.GenerateSlug(tName)
-			_, _ = db.Exec("INSERT INTO article_tags (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-				tID, tName, tSlug, now, now)
-			tagMap[tName] = tID
-		}
-
-		// Sample Published Article 1
-		art1ID := utils.NewULID()
-		_, err = db.Exec(`
-			INSERT INTO articles (
-				id, author_id, category_id, title, slug, excerpt, content,
-				status, is_featured, published_at, meta_title, meta_description,
-				robots_index, robots_follow, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			art1ID,
-			adminID,
-			cat2ID,
-			"Building High Performance REST APIs with Go",
-			"building-high-performance-rest-apis-with-go",
-			"Comprehensive guide to designing and building high-performance RESTful APIs using Go, Chi, and MySQL.",
-			"<h1>Building High Performance REST APIs with Go</h1><p>Go is a highly efficient language for building modern cloud services...</p><pre><code>package main\n\nfunc main() {\n    println(\"Hello, Go!\")\n}</code></pre>",
-			"published",
-			true,
-			now,
-			"Building REST APIs with Go - Complete Guide",
-			"In-depth tutorial on building REST APIs with Go, MySQL, and clean modular architecture.",
-			true,
-			true,
-			now,
-			now,
-		)
-		if err == nil {
-			for _, t := range []string{"Go", "REST API", "Backend"} {
-				if tID, ok := tagMap[t]; ok {
-					_, _ = db.Exec("INSERT INTO article_tag_pivots (article_id, tag_id, created_at) VALUES (?, ?, ?)", art1ID, tID, now)
-				}
-			}
-		}
-
-		// Sample Published Article 2
-		art2ID := utils.NewULID()
-		_, err = db.Exec(`
-			INSERT INTO articles (
-				id, author_id, category_id, title, slug, excerpt, content,
-				status, is_featured, published_at, meta_title, meta_description,
-				robots_index, robots_follow, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			art2ID,
-			adminID,
-			cat3ID,
-			"My Software Development Journey",
-			"my-software-development-journey",
-			"Reflections on building backend architectures and products over the past decade.",
-			"<h1>My Software Development Journey</h1><p>Being a software engineer is a continuous learning and growing journey...</p>",
-			"published",
-			false,
-			now,
-			"My Software Development Journey - Reflections",
-			"Reflections on building systems and products.",
-			true,
-			true,
-			now,
-			now,
-		)
-		if err == nil {
-			if tID, ok := tagMap["Career"]; ok {
-				_, _ = db.Exec("INSERT INTO article_tag_pivots (article_id, tag_id, created_at) VALUES (?, ?, ?)", art2ID, tID, now)
-			}
-		}
-
-		// Sample Draft Article
-		art3ID := utils.NewULID()
-		_, _ = db.Exec(`
-			INSERT INTO articles (
-				id, author_id, category_id, title, slug, excerpt, content,
-				status, is_featured, published_at, meta_title, meta_description,
-				robots_index, robots_follow, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			art3ID,
-			adminID,
-			cat1ID,
-			"Upcoming: Event Driven Architecture in Go",
-			"upcoming-event-driven-architecture-in-go",
-			"Draft article exploring message queues, streaming patterns, and idempotency.",
-			"<h1>Event Driven Architecture</h1><p>This article is currently in draft status...</p>",
-			"draft",
-			false,
-			nil,
-			nil,
-			nil,
-			true,
-			true,
-			now,
-			now,
-		)
-
-		slog.Info("Initial categories, tags, and sample articles seeded successfully.")
-	}
-
-	// 4. Seed Landing Sections if empty
-	if err := seedLandingSections(db, adminID, now); err != nil {
-		return err
-	}
-
-	// 5. Seed Featured Projects if empty
-	if err := seedProjects(db, now); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func seedProjects(db *sql.DB, now time.Time) error {
-	var projectCount int64
-	if err := db.QueryRow("SELECT COUNT(*) FROM projects").Scan(&projectCount); err != nil {
-		return err
-	}
-	if projectCount > 0 {
-		return nil
-	}
-
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer func() {
-		_ = tx.Rollback()
-	}()
-
-	var inserted int64
-	for _, p := range models.DefaultProjectsSeed() {
-		deliverablesRaw, err := json.Marshal(p.Deliverables)
-		if err != nil {
-			return err
-		}
-		metricsRaw, err := json.Marshal(p.Metrics)
-		if err != nil {
-			return err
-		}
-		res, err := tx.Exec(
-			`INSERT IGNORE INTO projects (
-				id, slug, name, tagline, category, year, summary, challenge, solution,
-				deliverables, metrics, banner_media_id, mobile_banner_media_id,
-				is_featured, status, sort_order, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?)`,
-			utils.NewULID(), p.Slug, p.Name, p.Tagline, p.Category, p.Year,
-			p.Summary, p.Challenge, p.Solution, string(deliverablesRaw), string(metricsRaw),
-			p.IsFeatured, p.Status, p.SortOrder, now, now,
-		)
-		if err != nil {
-			return err
-		}
-		if n, err := res.RowsAffected(); err == nil {
-			inserted += n
-		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-	if inserted > 0 {
-		slog.Info("Portfolio projects seeded successfully.", slog.Int64("inserted", inserted))
-	}
-	return nil
-}
-
-func seedLandingSections(db *sql.DB, adminID string, now time.Time) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer func() {
-		_ = tx.Rollback()
-	}()
-
-	defaults := models.DefaultLandingSectionsMap()
-	var updatedBy interface{}
-	if adminID != "" {
-		updatedBy = adminID
-	}
-
-	var inserted int64
-	for _, key := range models.OrderedLandingSectionKeys {
-		raw, err := json.Marshal(defaults[key])
-		if err != nil {
-			return err
-		}
-		res, err := tx.Exec(
-			`INSERT IGNORE INTO landing_sections (id, section_key, section_value, updated_by, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?)`,
-			utils.NewULID(), key, string(raw), updatedBy, now, now,
-		)
-		if err != nil {
-			return err
-		}
-		if n, err := res.RowsAffected(); err == nil {
-			inserted += n
-		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-	if inserted > 0 {
-		slog.Info("Landing sections seeded successfully.", slog.Int64("inserted", inserted))
-	}
 	return nil
 }
 

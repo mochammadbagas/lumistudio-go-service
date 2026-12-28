@@ -808,25 +808,6 @@ type AmbientImageItem struct {
 
 // DefaultLandingSectionsMap returns the default JSON value for every allowlisted landing section key.
 func DefaultLandingSectionsMap() map[string]any {
-	heroMascot := "https://media.lumistd.com/01M9R91HDSK3B7AJPYEGXE2JA8.webp"
-	aboutMascot := "https://media.lumistd.com/01M9R91HDSK3B7AJPYEGXE2JA8.webp"
-	founderPhoto := "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80"
-	cred1Logo := "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&h=400&q=80"
-	cred2Logo := "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=400&h=400&q=80"
-	cred3Logo := "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=400&h=400&q=80"
-	svc1Img := "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80"
-	svc2Img := "https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?auto=format&fit=crop&w=1000&q=80"
-	svc3Img := "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1000&q=80"
-	svc4Img := "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80"
-	svc5Img := "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80"
-	svc6Img := "https://images.unsplash.com/photo-1455849318743-b2233052fcff?auto=format&fit=crop&w=1000&q=80"
-	clientLegacyLogo := "https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Primary_Logo_RGB_Green.png"
-	clientFinEdgeLogo := "https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png"
-	clientKaryaLogo := "https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Full_Logo_RGB_Green.png"
-	clientMedikaLogo := "https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=1000&q=80"
-	amb1 := "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=600&q=80"
-	amb2 := "https://images.unsplash.com/photo-1455849318743-b2233052fcff?auto=format&fit=crop&w=600&q=80"
-
 	return map[string]any{
 		LandingSectionHero: HeroSection{
 			Eyebrow:           "Creative & Digital Agency",
@@ -836,7 +817,7 @@ func DefaultLandingSectionsMap() map[string]any {
 			Subtitle:          "Helping ambitious brands stand out through bold visual storytelling, social media strategy, and impactful design.",
 			PrimaryCtaLabel:   "Start a Project",
 			SecondaryCtaLabel: "Explore Works",
-			MascotImageUrl:    &heroMascot,
+			MascotImageUrl:    nil,
 			MascotAlt:         "Lumi Studio Mascot",
 		},
 		LandingSectionAbout: AboutSection{
@@ -845,7 +826,7 @@ func DefaultLandingSectionsMap() map[string]any {
 			StatementHighlight: "Impactful Designs",
 			StatementSuffix:    "Explore how our innovative design solutions can enhance your brand's presence and captivate your audience through visually compelling narratives",
 			PillarsHeading:     "What Makes Us Different?",
-			MascotImageUrl:     &aboutMascot,
+			MascotImageUrl:     nil,
 			MascotAlt:          "Lumi Studio Creative Visual",
 			WhyChooseItems: []WhyChooseItem{
 				{
@@ -872,16 +853,16 @@ func DefaultLandingSectionsMap() map[string]any {
 			Name:           "Milzam Ghazian Alhazmi",
 			Role:           "Founder & Creative Director",
 			Location:       "Jakarta / Global",
-			PhotoUrl:       &founderPhoto,
+			PhotoUrl:       nil,
 			QuotePrefix:    "We turn ambitious ideas into",
 			QuoteHighlight: "impactful digital stories",
 			QuoteSuffix:    "that help brands pop up and stay remembered.",
 			BioPrimary:     "With over 7 years of hands-on experience across branding, social media direction, and digital campaigns, our founder built Lumi to bridge expressive design with real commercial growth.",
 			BioSecondary:   "Having partnered with emerging local favorites and international brands across fintech, luxury fashion, and F&B, he leads every project with sharp visual intuition and collaborative clarity.",
 			Credentials: []FounderCredential{
-				{Title: "Google Indonesia", Subtitle: "Google For Your Business", IssuedAt: "Issued Oct 2019", LogoUrl: &cred1Logo},
-				{Title: "Indonesian Ministry of Communication and Digital Affairs", Subtitle: "Informatics Change Agent", IssuedAt: "Issued April 2016", LogoUrl: &cred2Logo},
-				{Title: "Indonesian Professional Certification Authority", Subtitle: "Media Relation Officer", IssuedAt: "Issued Oct 2021", LogoUrl: &cred3Logo},
+				{Title: "Google Indonesia", Subtitle: "Google For Your Business", IssuedAt: "Issued Oct 2019", LogoUrl: nil},
+				{Title: "Indonesian Ministry of Communication and Digital Affairs", Subtitle: "Informatics Change Agent", IssuedAt: "Issued April 2016", LogoUrl: nil},
+				{Title: "Indonesian Professional Certification Authority", Subtitle: "Media Relation Officer", IssuedAt: "Issued Oct 2021", LogoUrl: nil},
 			},
 		},
 		LandingSectionServicesSection: ServicesSection{
@@ -893,37 +874,37 @@ func DefaultLandingSectionsMap() map[string]any {
 					Key:         "social-media-management",
 					Title:       "Social Media Management",
 					Description: "End-to-end Instagram, TikTok, and social channel direction—from monthly content pillars and copywriting to cohesive feed curation.",
-					ImageUrl:    &svc1Img,
+					ImageUrl:    nil,
 				},
 				{
 					Key:         "video-production",
 					Title:       "Video & Reels Production",
 					Description: "High-retention short-form Reels, product films, and motion edits crafted to capture attention within the first three seconds.",
-					ImageUrl:    &svc2Img,
+					ImageUrl:    nil,
 				},
 				{
 					Key:         "digital-strategy",
 					Title:       "Digital Campaign Strategy",
 					Description: "Integrated launch roadmaps and creative campaign direction engineered to amplify reach and drive measurable growth.",
-					ImageUrl:    &svc3Img,
+					ImageUrl:    nil,
 				},
 				{
 					Key:         "brand-identity",
 					Title:       "Branding & Visual Identity",
 					Description: "Distinctive logos, brand guidelines, packaging systems, and visual storytelling that set your business apart.",
-					ImageUrl:    &svc4Img,
+					ImageUrl:    nil,
 				},
 				{
 					Key:         "web-design",
 					Title:       "Web Design & Development",
 					Description: "Fast, responsive landing pages and digital flagships designed to convert visitors into loyal customers.",
-					ImageUrl:    &svc5Img,
+					ImageUrl:    nil,
 				},
 				{
 					Key:         "performance-ads",
 					Title:       "Social Media Ads",
 					Description: "Thumb-stopping ad creatives paired with data-backed Meta and TikTok media buying to maximize ROAS and qualified leads.",
-					ImageUrl:    &svc6Img,
+					ImageUrl:    nil,
 				},
 			},
 		},
@@ -936,8 +917,8 @@ func DefaultLandingSectionsMap() map[string]any {
 				{Key: "team", Figure: "10", Suffix: "+", Label: "Creative Specialists", Sublabel: "Art directors, strategists, editors, and visual storytellers."},
 			},
 			AmbientImages: []AmbientImageItem{
-				{Slot: "1", Url: &amb1, Alt: "Creative studio visual"},
-				{Slot: "2", Url: &amb2, Alt: "Creative agency studio atmosphere"},
+				{Slot: "1", Url: nil, Alt: "Creative studio visual"},
+				{Slot: "2", Url: nil, Alt: "Creative agency studio atmosphere"},
 			},
 		},
 		LandingSectionWorkflowSection: WorkflowSection{
@@ -1044,10 +1025,10 @@ func DefaultLandingSectionsMap() map[string]any {
 					Key:      "fintech-others",
 					Category: "Fintech & Others",
 					Brands: []ClientBrandItem{
-						{Key: "legacy-funded", Name: "Legacy Funded", Tag: "Prop Trading", LogoUrl: &clientLegacyLogo},
-						{Key: "finedge-asia", Name: "FinEdge Asia", Tag: "Wealth Tech", LogoUrl: &clientFinEdgeLogo},
-						{Key: "karya-properti", Name: "Karya Properti", Tag: "Real Estate", LogoUrl: &clientKaryaLogo},
-						{Key: "medika-care", Name: "Medika Care", Tag: "Health Clinic", LogoUrl: &clientMedikaLogo},
+						{Key: "legacy-funded", Name: "Legacy Funded", Tag: "Prop Trading", LogoUrl: nil},
+						{Key: "finedge-asia", Name: "FinEdge Asia", Tag: "Wealth Tech", LogoUrl: nil},
+						{Key: "karya-properti", Name: "Karya Properti", Tag: "Real Estate", LogoUrl: nil},
+						{Key: "medika-care", Name: "Medika Care", Tag: "Health Clinic", LogoUrl: nil},
 						{Key: "ruang-belajar", Name: "Ruang Belajar", Tag: "EdTech"},
 						{Key: "velo-logistics", Name: "Velo Logistics", Tag: "Supply Chain"},
 						{Key: "aksara-legal", Name: "Aksara Legal", Tag: "Advisory"},

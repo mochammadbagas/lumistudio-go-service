@@ -98,15 +98,3 @@ func TestReorderProjectsInput_Validate(t *testing.T) {
 		t.Fatal("expected error for invalid ULID")
 	}
 }
-
-func TestDefaultProjectsSeed(t *testing.T) {
-	seeds := models.DefaultProjectsSeed()
-	if len(seeds) != 3 {
-		t.Fatalf("expected 3 seeded projects, got %d", len(seeds))
-	}
-	for _, p := range seeds {
-		if !p.IsFeatured || p.Status != models.ProjectStatusPublished {
-			t.Errorf("expected seeded project %q to be featured and published", p.Slug)
-		}
-	}
-}

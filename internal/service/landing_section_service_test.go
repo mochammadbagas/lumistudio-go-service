@@ -82,13 +82,22 @@ func TestLandingSectionService_UpdatePreservesMediaURLs(t *testing.T) {
 	svc := service.NewLandingSectionService(newMockLandingSectionRepo())
 	ctx := context.Background()
 
-	// Set custom hero mascot via direct upload helper
-	oldURL, err := svc.SetHeroMascot(ctx, "https://media.lumistd.com/new-mascot.webp", "01ADMIN")
+	// Set custom hero mascot via direct upload helper (default starts empty)
+	oldURL, err := svc.SetHeroMascot(ctx, "https://media.lumistd.com/initial-mascot.webp", "01ADMIN")
+	if err != nil {
+		t.Fatalf("SetHeroMascot initial failed: %v", err)
+	}
+	if oldURL != "" {
+		t.Fatalf("expected empty previous default mascot URL, got %q", oldURL)
+	}
+
+	// Replace with a new mascot and ensure the previous custom URL is returned
+	oldURL, err = svc.SetHeroMascot(ctx, "https://media.lumistd.com/new-mascot.webp", "01ADMIN")
 	if err != nil {
 		t.Fatalf("SetHeroMascot failed: %v", err)
 	}
-	if oldURL == "" {
-		t.Fatal("expected previous default mascot URL to be returned")
+	if oldURL != "https://media.lumistd.com/initial-mascot.webp" {
+		t.Fatalf("expected previous mascot URL to be returned, got %q", oldURL)
 	}
 
 	// Update hero text without sending mascotImageUrl -> should preserve new-mascot.webp
@@ -154,8 +163,11 @@ func TestLandingSectionService_PropagatesDBErrorAndAmbientTrimSpace(t *testing.T
 	if _, err := svc.SetAmbientImage(ctx, "1", "https://media.lumistd.com/landing_ambient_1_01TEST.webp", "01ADMIN"); err != nil {
 		t.Fatalf("SetAmbientImage failed: %v", err)
 	}
+	if _, err := svc.SetAmbientImage(ctx, "2", "https://media.lumistd.com/landing_ambient_2_01TEST.webp", "01ADMIN"); err != nil {
+		t.Fatalf("SetAmbientImage slot 2 failed: %v", err)
+	}
 
-	// (c) PUT numbers_section with padded `"slot": " 1 "` and alien URL -> preserves slot 1 URL
+	// (c) PUT numbers_section with padded `"slot": " 1 "` and alien URL -> preserves slot 1 & slot 2 URLs
 	numbersPayload := json.RawMessage(`{
 		"eyebrow": "Us In Numbers",
 		"title": "Consistent Craft",
@@ -258,6 +270,10 @@ func TestLandingSectionService_CredentialReorderInsertDeleteAndOrphans(t *testin
 			}
 		]
 	}`)
+
+	if _, err := svc.SetFounderPhoto(ctx, "https://media.lumistd.com/landing_founder_photo_01TEST.webp", "01ADMIN"); err != nil {
+		t.Fatalf("SetFounderPhoto failed: %v", err)
+	}
 
 	updated, orphans, err := svc.UpdateByKey(ctx, models.LandingSectionFounderProfile, payload, "01ADMIN")
 	if err != nil {
@@ -419,10 +435,14 @@ func TestLandingSectionService_ServiceCardAndClientBrandAssets(t *testing.T) {
 		t.Fatalf("expected ErrInvalidClientBrandKey, got %v", err)
 	}
 
-	// Set and preserve service card image
+	// Set and preserve service card images (and verify orphan detection when a card with an image is removed)
 	imgURL := "https://media.lumistd.com/landing_service_card_01TEST.webp"
+	removedImgURL := "https://media.lumistd.com/landing_service_card_02TEST.webp"
 	if _, err := svc.SetServiceCardImage(ctx, "social-media-management", imgURL, "01ADMIN"); err != nil {
 		t.Fatalf("SetServiceCardImage failed: %v", err)
+	}
+	if _, err := svc.SetServiceCardImage(ctx, "video-production", removedImgURL, "01ADMIN"); err != nil {
+		t.Fatalf("SetServiceCardImage removed card failed: %v", err)
 	}
 	svcPayload := json.RawMessage(`{
 		"eyebrow": "Our Services",
