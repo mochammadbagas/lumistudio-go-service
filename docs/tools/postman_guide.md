@@ -497,8 +497,8 @@ Berikut adalah daftar lengkap seluruh request yang tersedia di koleksi Postman [
 - `7.2 List All Admin Settings` — `GET {{baseUrl}}/api/v1/admin/settings`
 - `7.3 Get Single Setting by Key` — `GET {{baseUrl}}/api/v1/admin/settings/maintenance_mode`
 - `7.4 Update Setting by Key (Maintenance Mode)` — `PUT {{baseUrl}}/api/v1/admin/settings/maintenance_mode`
-- `7.5 Upload Setting Asset` — `POST {{baseUrl}}/api/v1/admin/settings/assets/logo`
-- `7.6 Delete Setting Asset` — `DELETE {{baseUrl}}/api/v1/admin/settings/assets/logo`
+- `7.5 Upload Setting Asset` — `POST {{baseUrl}}/api/v1/admin/settings/assets/logo_full_light` (slots: `logo_mark_light`, `logo_mark_dark`, `logo_full_light`, `logo_full_dark`, `favicon`, `og_image`, `resume`)
+- `7.6 Delete Setting Asset` — `DELETE {{baseUrl}}/api/v1/admin/settings/assets/logo_full_light`
 
 ### Folder: `8. Admin Landing Page CMS` (19 Request)
 

@@ -290,7 +290,7 @@ System-wide configuration store for dynamic platform settings.
 
 **Supported Allowlisted `setting_key` Values:**
 
-- `site_profile` (`site_name`, `tagline`, `description`, `logo_media_id`, `favicon_media_id`, `footer_text`)
+- `site_profile` (`site_name`, `tagline`, `description`, `logo_mark_light_media_id`, `logo_mark_light_url`, `logo_mark_dark_media_id`, `logo_mark_dark_url`, `logo_full_light_media_id`, `logo_full_light_url`, `logo_full_dark_media_id`, `logo_full_dark_url`, `favicon_media_id`, `favicon_url`, `footer_text`)
 - `seo_defaults` (`title_template`, `default_meta_description`, `default_og_image_id`, `allow_indexing`)
 - `social_links` (`github`, `linkedin`, `twitter`, `instagram`, `whatsapp`, `website`, `resume_url`, `email`)
 - `maintenance_mode` (`enabled`, `message`, `estimated_end_at`, `retry_after_seconds`)

@@ -18,6 +18,8 @@ import (
 	"github.com/mochammadbagas/lumistudio-go-service/internal/utils"
 )
 
+const invalidAssetSlotMessage = "invalid asset slot; allowed: logo_mark_light, logo_mark_dark, logo_full_light, logo_full_dark, favicon, og_image, resume"
+
 type SettingHandler struct {
 	settingSvc service.SettingServiceInterface
 	storage    storage.Storage
@@ -120,7 +122,7 @@ func (h *SettingHandler) UpdateAdmin(w http.ResponseWriter, r *http.Request) {
 func (h *SettingHandler) UploadAsset(w http.ResponseWriter, r *http.Request) {
 	slot := strings.TrimSpace(chi.URLParam(r, "slot"))
 	if !models.IsValidSettingAssetSlot(slot) {
-		utils.ErrorCode(w, http.StatusBadRequest, "INVALID_ASSET_SLOT", "invalid asset slot; allowed: logo, favicon, og_image, resume")
+		utils.ErrorCode(w, http.StatusBadRequest, "INVALID_ASSET_SLOT", invalidAssetSlotMessage)
 		return
 	}
 
@@ -135,10 +137,7 @@ func (h *SettingHandler) UploadAsset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var maxSize int64 = 10 << 20 // 10MB for logo, og_image, resume
-	if slot == "favicon" {
-		maxSize = 2 << 20 // 2MB for favicon
-	}
+	maxSize := maxSettingAssetSize(slot)
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxSize)
 	if err := r.ParseMultipartForm(maxSize); err != nil {
@@ -209,7 +208,7 @@ func (h *SettingHandler) UploadAsset(w http.ResponseWriter, r *http.Request) {
 func (h *SettingHandler) DeleteAsset(w http.ResponseWriter, r *http.Request) {
 	slot := strings.TrimSpace(chi.URLParam(r, "slot"))
 	if !models.IsValidSettingAssetSlot(slot) {
-		utils.ErrorCode(w, http.StatusBadRequest, "INVALID_ASSET_SLOT", "invalid asset slot; allowed: logo, favicon, og_image, resume")
+		utils.ErrorCode(w, http.StatusBadRequest, "INVALID_ASSET_SLOT", invalidAssetSlotMessage)
 		return
 	}
 
@@ -237,10 +236,29 @@ func (h *SettingHandler) DeleteAsset(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func maxSettingAssetSize(slot string) int64 {
+	switch slot {
+	case "logo_mark_light", "logo_mark_dark", "favicon":
+		return 2 << 20 // 2MB
+	case "logo_full_light", "logo_full_dark":
+		return 5 << 20 // 5MB
+	default:
+		return 10 << 20 // 10MB for og_image, resume
+	}
+}
+
 func validateSettingAssetFile(slot, ext string, header []byte) (string, bool) {
 	detected := http.DetectContentType(header)
 	switch slot {
-	case "logo", "og_image":
+	case "logo_mark_light", "logo_mark_dark", "logo_full_light", "logo_full_dark":
+		if ext == ".png" && detected == "image/png" {
+			return detected, true
+		}
+		if ext == ".webp" && detected == "image/webp" {
+			return detected, true
+		}
+		return "", false
+	case "og_image":
 		if ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp" && ext != ".gif" {
 			return "", false
 		}

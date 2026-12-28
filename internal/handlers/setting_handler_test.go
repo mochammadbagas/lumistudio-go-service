@@ -202,7 +202,7 @@ func TestSettingEndpoints_PublicAdminAndMaintenanceToggle(t *testing.T) {
 	}
 
 	// 7. Invalid media_id in site_profile returns 400 MEDIA_NOT_FOUND
-	badMediaPayload := []byte(`{"value":{"site_name":"MySite","logo_media_id":"` + utils.NewULID() + `"}}`)
+	badMediaPayload := []byte(`{"value":{"site_name":"MySite","logo_full_light_media_id":"` + utils.NewULID() + `"}}`)
 	req = httptest.NewRequest(http.MethodPut, "/api/v1/admin/settings/site_profile", bytes.NewReader(badMediaPayload))
 	req.Header.Set("Authorization", "Bearer "+adminToken)
 	req.Header.Set("Content-Type", "application/json")
@@ -239,7 +239,7 @@ func TestSettingHandler_UploadAndDeleteAsset(t *testing.T) {
 	settingSvc := service.NewSettingService(settingRepo, nil)
 	h := handlers.NewSettingHandler(settingSvc, store)
 
-	// 1. Upload valid PNG for logo
+	// 1. Upload valid PNG for logo_mark_light
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
 	fw, _ := mw.CreateFormFile("file", "brand.png")
@@ -247,20 +247,77 @@ func TestSettingHandler_UploadAndDeleteAsset(t *testing.T) {
 	_, _ = fw.Write([]byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A})
 	mw.Close()
 
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/assets/logo", &body)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/assets/logo_mark_light", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	ctx := context.WithValue(req.Context(), middleware.UserIDContextKey, "admin-1")
 	rctx := chi.NewRouteContext()
-	rctx.URLParams.Add("slot", "logo")
+	rctx.URLParams.Add("slot", "logo_mark_light")
 	req = req.WithContext(context.WithValue(ctx, chi.RouteCtxKey, rctx))
 
 	rec := httptest.NewRecorder()
 	h.UploadAsset(rec, req)
 	if rec.Code != http.StatusOK {
-		t.Fatalf("expected 200 for valid logo upload, got %d: %s", rec.Code, rec.Body.String())
+		t.Fatalf("expected 200 for valid logo_mark_light PNG upload, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if len(store.uploaded) != 1 || !strings.HasPrefix(store.uploaded[0], "logo_") {
-		t.Fatalf("expected lowercase logo_ prefix, got %v", store.uploaded)
+	if len(store.uploaded) != 1 || !strings.HasPrefix(store.uploaded[0], "logo_mark_light_") {
+		t.Fatalf("expected logo_mark_light_ prefix, got %v", store.uploaded)
+	}
+
+	// 1b. Upload valid WebP for logo_full_dark
+	var webpBody bytes.Buffer
+	wmw := multipart.NewWriter(&webpBody)
+	wfw, _ := wmw.CreateFormFile("file", "brand-dark.webp")
+	// Minimal WebP RIFF header
+	_, _ = wfw.Write([]byte("RIFF\x1a\x00\x00\x00WEBPVP8 "))
+	wmw.Close()
+
+	reqWebp := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/assets/logo_full_dark", &webpBody)
+	reqWebp.Header.Set("Content-Type", wmw.FormDataContentType())
+	ctxWebp := context.WithValue(reqWebp.Context(), middleware.UserIDContextKey, "admin-1")
+	rctxWebp := chi.NewRouteContext()
+	rctxWebp.URLParams.Add("slot", "logo_full_dark")
+	reqWebp = reqWebp.WithContext(context.WithValue(ctxWebp, chi.RouteCtxKey, rctxWebp))
+
+	recWebp := httptest.NewRecorder()
+	h.UploadAsset(recWebp, reqWebp)
+	if recWebp.Code != http.StatusOK {
+		t.Fatalf("expected 200 for valid logo_full_dark WebP upload, got %d: %s", recWebp.Code, recWebp.Body.String())
+	}
+	if len(store.uploaded) != 2 || !strings.HasPrefix(store.uploaded[1], "logo_full_dark_") {
+		t.Fatalf("expected logo_full_dark_ prefix, got %v", store.uploaded)
+	}
+
+	// 1c. Legacy slot "logo" is rejected
+	reqLegacy := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/assets/logo", nil)
+	ctxLegacy := context.WithValue(reqLegacy.Context(), middleware.UserIDContextKey, "admin-1")
+	rctxLegacy := chi.NewRouteContext()
+	rctxLegacy.URLParams.Add("slot", "logo")
+	reqLegacy = reqLegacy.WithContext(context.WithValue(ctxLegacy, chi.RouteCtxKey, rctxLegacy))
+
+	recLegacy := httptest.NewRecorder()
+	h.UploadAsset(recLegacy, reqLegacy)
+	if recLegacy.Code != http.StatusBadRequest || !strings.Contains(recLegacy.Body.String(), "INVALID_ASSET_SLOT") {
+		t.Fatalf("expected 400 INVALID_ASSET_SLOT for legacy logo slot, got %d: %s", recLegacy.Code, recLegacy.Body.String())
+	}
+
+	// 1d. Non-PNG/WebP (JPEG) rejected for logo slot
+	var jpgBody bytes.Buffer
+	jmw := multipart.NewWriter(&jpgBody)
+	jfw, _ := jmw.CreateFormFile("file", "brand.jpg")
+	_, _ = jfw.Write([]byte{0xFF, 0xD8, 0xFF, 0xE0})
+	jmw.Close()
+
+	reqJpg := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/assets/logo_mark_dark", &jpgBody)
+	reqJpg.Header.Set("Content-Type", jmw.FormDataContentType())
+	ctxJpg := context.WithValue(reqJpg.Context(), middleware.UserIDContextKey, "admin-1")
+	rctxJpg := chi.NewRouteContext()
+	rctxJpg.URLParams.Add("slot", "logo_mark_dark")
+	reqJpg = reqJpg.WithContext(context.WithValue(ctxJpg, chi.RouteCtxKey, rctxJpg))
+
+	recJpg := httptest.NewRecorder()
+	h.UploadAsset(recJpg, reqJpg)
+	if recJpg.Code != http.StatusBadRequest || !strings.Contains(recJpg.Body.String(), "INVALID_MIME") {
+		t.Fatalf("expected 400 INVALID_MIME for JPEG in logo slot, got %d: %s", recJpg.Code, recJpg.Body.String())
 	}
 
 	// 2. Spoofed MIME for resume (.pdf extension with plain text) -> 400 INVALID_MIME
@@ -283,11 +340,11 @@ func TestSettingHandler_UploadAndDeleteAsset(t *testing.T) {
 		t.Fatalf("expected 400 INVALID_MIME for spoofed PDF, got %d: %s", recBad.Code, recBad.Body.String())
 	}
 
-	// 3. Delete logo asset -> deletes from storage and clears URL
-	reqDel := httptest.NewRequest(http.MethodDelete, "/api/v1/admin/settings/assets/logo", nil)
+	// 3. Delete logo_mark_light asset -> deletes from storage and clears URL
+	reqDel := httptest.NewRequest(http.MethodDelete, "/api/v1/admin/settings/assets/logo_mark_light", nil)
 	ctxDel := context.WithValue(reqDel.Context(), middleware.UserIDContextKey, "admin-1")
 	rctxDel := chi.NewRouteContext()
-	rctxDel.URLParams.Add("slot", "logo")
+	rctxDel.URLParams.Add("slot", "logo_mark_light")
 	reqDel = reqDel.WithContext(context.WithValue(ctxDel, chi.RouteCtxKey, rctxDel))
 
 	recDel := httptest.NewRecorder()
@@ -296,6 +353,6 @@ func TestSettingHandler_UploadAndDeleteAsset(t *testing.T) {
 		t.Fatalf("expected 200 on DeleteAsset, got %d: %s", recDel.Code, recDel.Body.String())
 	}
 	if len(store.deleted) != 1 {
-		t.Fatalf("expected old logo to be deleted from storage, got %v", store.deleted)
+		t.Fatalf("expected old logo_mark_light to be deleted from storage, got %v", store.deleted)
 	}
 }

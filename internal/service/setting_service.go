@@ -73,7 +73,7 @@ func (s *SettingService) ListAdmin(ctx context.Context) ([]models.SettingItem, e
 			updatedAt := rec.UpdatedAt
 			items = append(items, models.SettingItem{
 				Key:       key,
-				Value:     rec.SettingValue,
+				Value:     normalizeAdminSettingValue(key, rec.SettingValue, defaults),
 				IsPublic:  true,
 				UpdatedAt: &updatedAt,
 			})
@@ -94,12 +94,13 @@ func (s *SettingService) GetByKeyAdmin(ctx context.Context, key string) (*models
 		return nil, ErrInvalidSettingKey
 	}
 
+	defaults := models.DefaultPublicSettings()
 	rec, err := s.settingRepo.GetByKey(ctx, key)
 	if err != nil {
 		if errors.Is(err, repository.ErrSettingNotFound) {
 			return &models.SettingItem{
 				Key:      key,
-				Value:    mustMarshalDefaultSetting(key, models.DefaultPublicSettings()),
+				Value:    mustMarshalDefaultSetting(key, defaults),
 				IsPublic: true,
 			}, nil
 		}
@@ -109,7 +110,7 @@ func (s *SettingService) GetByKeyAdmin(ctx context.Context, key string) (*models
 	updatedAt := rec.UpdatedAt
 	return &models.SettingItem{
 		Key:       key,
-		Value:     rec.SettingValue,
+		Value:     normalizeAdminSettingValue(key, rec.SettingValue, defaults),
 		IsPublic:  true,
 		UpdatedAt: &updatedAt,
 	}, nil
@@ -208,7 +209,7 @@ func (s *SettingService) updateAssetSlot(ctx context.Context, slot string, newUR
 
 	var key string
 	switch slot {
-	case "logo", "favicon":
+	case "logo_mark_light", "logo_mark_dark", "logo_full_light", "logo_full_dark", "favicon":
 		key = models.SettingKeySiteProfile
 	case "og_image":
 		key = models.SettingKeySEODefaults
@@ -226,19 +227,12 @@ func (s *SettingService) updateAssetSlot(ctx context.Context, slot string, newUR
 		if rec, err := s.settingRepo.GetByKey(ctx, key); err == nil && len(rec.SettingValue) > 0 {
 			_ = json.Unmarshal(rec.SettingValue, &cfg)
 		}
-		if slot == "logo" {
-			if cfg.LogoURL != nil {
-				oldURL = *cfg.LogoURL
-			}
-			cfg.LogoURL = newURL
-			cfg.LogoMediaID = nil
-		} else {
-			if cfg.FaviconURL != nil {
-				oldURL = *cfg.FaviconURL
-			}
-			cfg.FaviconURL = newURL
-			cfg.FaviconMediaID = nil
+		mediaIDPtr, urlPtr := siteProfileSlotPointers(&cfg, slot)
+		if *urlPtr != nil {
+			oldURL = **urlPtr
 		}
+		*urlPtr = newURL
+		*mediaIDPtr = nil
 		b, err := json.Marshal(cfg)
 		if err != nil {
 			return "", err
@@ -316,11 +310,11 @@ func (s *SettingService) resolvePublicMediaURLs(ctx context.Context, pub *models
 	if s.mediaRepo == nil || pub == nil {
 		return
 	}
-	if pub.SiteProfile.LogoMediaID != nil && *pub.SiteProfile.LogoMediaID != "" {
-		pub.SiteProfile.LogoURL = s.resolveMediaURL(ctx, pub.SiteProfile.LogoMediaID)
-	}
-	if pub.SiteProfile.FaviconMediaID != nil && *pub.SiteProfile.FaviconMediaID != "" {
-		pub.SiteProfile.FaviconURL = s.resolveMediaURL(ctx, pub.SiteProfile.FaviconMediaID)
+	for _, slot := range siteProfileAssetSlots {
+		mediaIDPtr, urlPtr := siteProfileSlotPointers(&pub.SiteProfile, slot)
+		if *mediaIDPtr != nil && **mediaIDPtr != "" {
+			*urlPtr = s.resolveMediaURL(ctx, *mediaIDPtr)
+		}
 	}
 	if pub.SEODefaults.DefaultOGImageID != nil && *pub.SEODefaults.DefaultOGImageID != "" {
 		pub.SEODefaults.DefaultOGImageURL = s.resolveMediaURL(ctx, pub.SEODefaults.DefaultOGImageID)
@@ -355,18 +349,28 @@ func (s *SettingService) validateAndNormalize(ctx context.Context, key string, r
 		if err := cfg.Validate(); err != nil {
 			return nil, err
 		}
-		if err := s.ensureMediaExists(ctx, cfg.LogoMediaID, cfg.FaviconMediaID); err != nil {
+		if err := s.ensureMediaExists(
+			ctx,
+			cfg.LogoMarkLightMediaID,
+			cfg.LogoMarkDarkMediaID,
+			cfg.LogoFullLightMediaID,
+			cfg.LogoFullDarkMediaID,
+			cfg.FaviconMediaID,
+		); err != nil {
 			return nil, err
 		}
+		// Always ignore client-supplied *_url fields in PUT /site_profile.
+		var existing models.SiteProfileSetting
 		if existingRec, err := s.settingRepo.GetByKey(ctx, key); err == nil && len(existingRec.SettingValue) > 0 {
-			var existing models.SiteProfileSetting
-			if json.Unmarshal(existingRec.SettingValue, &existing) == nil {
-				if cfg.LogoURL == nil && cfg.LogoMediaID == nil {
-					cfg.LogoURL = existing.LogoURL
-				}
-				if cfg.FaviconURL == nil && cfg.FaviconMediaID == nil {
-					cfg.FaviconURL = existing.FaviconURL
-				}
+			_ = json.Unmarshal(existingRec.SettingValue, &existing)
+		}
+		for _, slot := range siteProfileAssetSlots {
+			mediaIDPtr, urlPtr := siteProfileSlotPointers(&cfg, slot)
+			existingMediaIDPtr, existingURLPtr := siteProfileSlotPointers(&existing, slot)
+			*urlPtr = nil
+			if *mediaIDPtr == nil && *existingMediaIDPtr == nil {
+				// Preserve direct-upload URL when updating unrelated fields.
+				*urlPtr = *existingURLPtr
 			}
 		}
 		return json.Marshal(cfg)
@@ -526,4 +530,41 @@ func mustMarshalDefaultSetting(key string, defaults models.PublicSettingsRespons
 	}
 	b, _ := json.Marshal(v)
 	return b
+}
+
+var siteProfileAssetSlots = []string{
+	"logo_mark_light",
+	"logo_mark_dark",
+	"logo_full_light",
+	"logo_full_dark",
+	"favicon",
+}
+
+func siteProfileSlotPointers(cfg *models.SiteProfileSetting, slot string) (mediaID **string, url **string) {
+	switch slot {
+	case "logo_mark_light":
+		return &cfg.LogoMarkLightMediaID, &cfg.LogoMarkLightURL
+	case "logo_mark_dark":
+		return &cfg.LogoMarkDarkMediaID, &cfg.LogoMarkDarkURL
+	case "logo_full_light":
+		return &cfg.LogoFullLightMediaID, &cfg.LogoFullLightURL
+	case "logo_full_dark":
+		return &cfg.LogoFullDarkMediaID, &cfg.LogoFullDarkURL
+	case "favicon":
+		return &cfg.FaviconMediaID, &cfg.FaviconURL
+	default:
+		return nil, nil
+	}
+}
+
+func normalizeAdminSettingValue(key string, raw json.RawMessage, defaults models.PublicSettingsResponse) json.RawMessage {
+	if key == models.SettingKeySiteProfile {
+		cfg := defaults.SiteProfile
+		if err := json.Unmarshal(raw, &cfg); err == nil {
+			if b, err := json.Marshal(cfg); err == nil {
+				return b
+			}
+		}
+	}
+	return raw
 }

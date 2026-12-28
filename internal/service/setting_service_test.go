@@ -146,18 +146,29 @@ func TestSettingService_StrictValidationAndMediaCheck(t *testing.T) {
 	_, err = svc.UpdateByKey(
 		ctx,
 		models.SettingKeySiteProfile,
-		json.RawMessage(`{"site_name":"MySite","logo_media_id":"`+missingMediaID+`"}`),
+		json.RawMessage(`{"site_name":"MySite","logo_full_light_media_id":"`+missingMediaID+`"}`),
 		"01ARZ3NDEKTSV4RRFFQ69G5FAV",
 	)
 	if !errors.Is(err, service.ErrMediaNotFound) {
 		t.Fatalf("expected ErrMediaNotFound, got %v", err)
 	}
 
-	// 3. Valid media ID succeeds
-	item, err := svc.UpdateByKey(
+	// 3. Legacy logo_media_id / logo_url fields are rejected as unknown fields
+	_, err = svc.UpdateByKey(
 		ctx,
 		models.SettingKeySiteProfile,
 		json.RawMessage(`{"site_name":"MySite","logo_media_id":"`+validMediaID+`"}`),
+		"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+	)
+	if !errors.As(err, &valErrs) {
+		t.Fatalf("expected ValidationErrors for legacy logo_media_id, got %v", err)
+	}
+
+	// 4. Valid media ID succeeds and ignores client-supplied *_url
+	item, err := svc.UpdateByKey(
+		ctx,
+		models.SettingKeySiteProfile,
+		json.RawMessage(`{"site_name":"MySite","logo_mark_light_media_id":"`+validMediaID+`","logo_mark_light_url":"https://evil.example.com/fake.png","logo_full_dark_url":"https://evil.example.com/fake2.png"}`),
 		"01ARZ3NDEKTSV4RRFFQ69G5FAV",
 	)
 	if err != nil {
@@ -166,8 +177,40 @@ func TestSettingService_StrictValidationAndMediaCheck(t *testing.T) {
 	if item.UpdatedAt == nil || time.Since(*item.UpdatedAt) > time.Minute {
 		t.Fatalf("expected recent UpdatedAt timestamp, got %v", item.UpdatedAt)
 	}
+	var saved models.SiteProfileSetting
+	if err := json.Unmarshal(item.Value, &saved); err != nil {
+		t.Fatalf("failed to unmarshal saved site_profile: %v", err)
+	}
+	if saved.LogoMarkLightURL != nil {
+		t.Fatalf("expected logo_mark_light_url to be ignored on PUT, got %v", *saved.LogoMarkLightURL)
+	}
+	if saved.LogoFullDarkURL != nil {
+		t.Fatalf("expected logo_full_dark_url to be ignored on PUT, got %v", *saved.LogoFullDarkURL)
+	}
 
-	// 4. Invalid URL in social_links rejected
+	// 5. Updating text preserves direct-upload URL, while clearing a media_id clears its URL
+	if _, err := svc.UploadAsset(ctx, "logo_mark_dark", "https://cdn.example.com/direct-dark.webp", "01ARZ3NDEKTSV4RRFFQ69G5FAV"); err != nil {
+		t.Fatalf("UploadAsset failed: %v", err)
+	}
+	itemAfterTextEdit, err := svc.UpdateByKey(
+		ctx,
+		models.SettingKeySiteProfile,
+		json.RawMessage(`{"site_name":"MySite Updated","logo_mark_light_media_id":null,"logo_mark_dark_media_id":null}`),
+		"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+	)
+	if err != nil {
+		t.Fatalf("text update failed: %v", err)
+	}
+	var afterEdit models.SiteProfileSetting
+	_ = json.Unmarshal(itemAfterTextEdit.Value, &afterEdit)
+	if afterEdit.LogoMarkDarkURL == nil || *afterEdit.LogoMarkDarkURL != "https://cdn.example.com/direct-dark.webp" {
+		t.Fatalf("expected direct-upload logo_mark_dark_url to be preserved, got %v", afterEdit.LogoMarkDarkURL)
+	}
+	if afterEdit.LogoMarkLightURL != nil {
+		t.Fatalf("expected cleared logo_mark_light_media_id to have nil URL, got %v", *afterEdit.LogoMarkLightURL)
+	}
+
+	// 6. Invalid URL in social_links rejected
 	_, err = svc.UpdateByKey(
 		ctx,
 		models.SettingKeySocialLinks,
@@ -184,11 +227,17 @@ func TestSettingService_GetPublicSettings_MediaResolution(t *testing.T) {
 	settingRepo := newMockSettingRepo()
 	mediaRepo := &mockSettingMediaRepo{items: make(map[string]*models.Media)}
 
-	logoID := "01ARZ3NDEKTSV4RRFFQ69G5FA1"
+	logoMarkLightID := "01ARZ3NDEKTSV4RRFFQ69G5FA1"
+	logoMarkDarkID := "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+	logoFullLightID := "01ARZ3NDEKTSV4RRFFQ69G5FA5"
+	logoFullDarkID := "01ARZ3NDEKTSV4RRFFQ69G5FA6"
 	ogID := "01ARZ3NDEKTSV4RRFFQ69G5FA2"
 	deletedFaviconID := "01ARZ3NDEKTSV4RRFFQ69G5FA3"
 
-	mediaRepo.items[logoID] = &models.Media{ID: logoID, URL: "https://cdn.example.com/logo.png"}
+	mediaRepo.items[logoMarkLightID] = &models.Media{ID: logoMarkLightID, URL: "https://cdn.example.com/logo-mark-light.webp"}
+	mediaRepo.items[logoMarkDarkID] = &models.Media{ID: logoMarkDarkID, URL: "https://cdn.example.com/logo-mark-dark.webp"}
+	mediaRepo.items[logoFullLightID] = &models.Media{ID: logoFullLightID, URL: "https://cdn.example.com/logo-full-light.png"}
+	mediaRepo.items[logoFullDarkID] = &models.Media{ID: logoFullDarkID, URL: "https://cdn.example.com/logo-full-dark.png"}
 	mediaRepo.items[ogID] = &models.Media{ID: ogID, URL: "https://cdn.example.com/og.png"}
 
 	svc := service.NewSettingService(settingRepo, mediaRepo)
@@ -196,7 +245,7 @@ func TestSettingService_GetPublicSettings_MediaResolution(t *testing.T) {
 	_, err := svc.UpdateByKey(
 		ctx,
 		models.SettingKeySiteProfile,
-		json.RawMessage(`{"site_name":"MySite","logo_media_id":"`+logoID+`","favicon_media_id":null}`),
+		json.RawMessage(`{"site_name":"MySite","logo_mark_light_media_id":"`+logoMarkLightID+`","logo_mark_dark_media_id":"`+logoMarkDarkID+`","logo_full_light_media_id":"`+logoFullLightID+`","logo_full_dark_media_id":"`+logoFullDarkID+`","favicon_media_id":null}`),
 		"01ARZ3NDEKTSV4RRFFQ69G5FAV",
 	)
 	if err != nil {
@@ -218,8 +267,17 @@ func TestSettingService_GetPublicSettings_MediaResolution(t *testing.T) {
 		t.Fatalf("GetPublicSettings failed: %v", err)
 	}
 
-	if pub.SiteProfile.LogoURL == nil || *pub.SiteProfile.LogoURL != "https://cdn.example.com/logo.png" {
-		t.Fatalf("expected resolved logo_url, got %v", pub.SiteProfile.LogoURL)
+	if pub.SiteProfile.LogoMarkLightURL == nil || *pub.SiteProfile.LogoMarkLightURL != "https://cdn.example.com/logo-mark-light.webp" {
+		t.Fatalf("expected resolved logo_mark_light_url, got %v", pub.SiteProfile.LogoMarkLightURL)
+	}
+	if pub.SiteProfile.LogoMarkDarkURL == nil || *pub.SiteProfile.LogoMarkDarkURL != "https://cdn.example.com/logo-mark-dark.webp" {
+		t.Fatalf("expected resolved logo_mark_dark_url, got %v", pub.SiteProfile.LogoMarkDarkURL)
+	}
+	if pub.SiteProfile.LogoFullLightURL == nil || *pub.SiteProfile.LogoFullLightURL != "https://cdn.example.com/logo-full-light.png" {
+		t.Fatalf("expected resolved logo_full_light_url, got %v", pub.SiteProfile.LogoFullLightURL)
+	}
+	if pub.SiteProfile.LogoFullDarkURL == nil || *pub.SiteProfile.LogoFullDarkURL != "https://cdn.example.com/logo-full-dark.png" {
+		t.Fatalf("expected resolved logo_full_dark_url, got %v", pub.SiteProfile.LogoFullDarkURL)
 	}
 	if pub.SiteProfile.FaviconURL != nil {
 		t.Fatalf("expected nil favicon_url when favicon_media_id is null, got %v", *pub.SiteProfile.FaviconURL)

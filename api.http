@@ -595,24 +595,27 @@ Content-Type: application/json
     "site_name": "Lumi Studio",
     "tagline": "Engineering, Architecture & Personal Notes",
     "description": "Personal website and technical journal.",
-    "logo_media_id": null,
+    "logo_mark_light_media_id": null,
+    "logo_mark_dark_media_id": null,
+    "logo_full_light_media_id": null,
+    "logo_full_dark_media_id": null,
     "favicon_media_id": null,
     "footer_text": "All rights reserved."
   }
 }
 
-### 7.6 Upload Setting Asset (Admin - settings.manage, slot: logo | favicon | og_image | resume)
-POST {{baseUrl}}/api/v1/admin/settings/assets/logo
+### 7.6 Upload Setting Asset (Admin - settings.manage, slot: logo_mark_light | logo_mark_dark | logo_full_light | logo_full_dark | favicon | og_image | resume)
+POST {{baseUrl}}/api/v1/admin/settings/assets/logo_full_light
 Authorization: Bearer {{accessToken}}
 Content-Type: multipart/form-data; boundary=----Boundary
 
 ------Boundary
-Content-Disposition: form-data; name="file"; filename="logo.png"
-Content-Type: image/png
+Content-Disposition: form-data; name="file"; filename="logo-full-light.webp"
+Content-Type: image/webp
 
-< ./path/to/logo.png
+< ./path/to/logo-full-light.webp
 ------Boundary--
 
-### 7.7 Delete Setting Asset (Admin - settings.manage, slot: logo | favicon | og_image | resume)
-DELETE {{baseUrl}}/api/v1/admin/settings/assets/logo
+### 7.7 Delete Setting Asset (Admin - settings.manage, slot: logo_mark_light | logo_mark_dark | logo_full_light | logo_full_dark | favicon | og_image | resume)
+DELETE {{baseUrl}}/api/v1/admin/settings/assets/logo_full_light
 Authorization: Bearer {{accessToken}}

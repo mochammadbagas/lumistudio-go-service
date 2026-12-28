@@ -2235,8 +2235,15 @@
             "method": "POST",
             "url": {
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "settings", "assets", "logo"],
-              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo"
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings",
+                "assets",
+                "logo_full_light"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo_full_light"
             }
           }
         },
@@ -2256,8 +2263,15 @@
             "method": "DELETE",
             "url": {
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "settings", "assets", "logo"],
-              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo"
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings",
+                "assets",
+                "logo_full_light"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo_full_light"
             }
           }
         },
@@ -2319,8 +2333,15 @@
             "method": "POST",
             "url": {
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "settings", "assets", "logo"],
-              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo"
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings",
+                "assets",
+                "logo_full_light"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo_full_light"
             }
           }
         },
@@ -2340,8 +2361,15 @@
             "method": "DELETE",
             "url": {
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "settings", "assets", "logo"],
-              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo"
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settings",
+                "assets",
+                "logo_full_light"
+              ],
+              "raw": "{{baseUrl}}/api/v1/admin/settings/assets/logo_full_light"
             }
           }
         }

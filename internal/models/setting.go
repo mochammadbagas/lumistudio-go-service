@@ -69,7 +69,7 @@ type SettingAssetResponse struct {
 // IsValidSettingAssetSlot reports whether slot is an allowlisted settings asset slot.
 func IsValidSettingAssetSlot(slot string) bool {
 	switch slot {
-	case "logo", "favicon", "og_image", "resume":
+	case "logo_mark_light", "logo_mark_dark", "logo_full_light", "logo_full_dark", "favicon", "og_image", "resume":
 		return true
 	default:
 		return false
@@ -78,14 +78,20 @@ func IsValidSettingAssetSlot(slot string) bool {
 
 // SiteProfileSetting stores public site branding and identity fields.
 type SiteProfileSetting struct {
-	SiteName       string  `json:"site_name"`
-	Tagline        string  `json:"tagline"`
-	Description    string  `json:"description"`
-	LogoMediaID    *string `json:"logo_media_id"`
-	LogoURL        *string `json:"logo_url"`
-	FaviconMediaID *string `json:"favicon_media_id"`
-	FaviconURL     *string `json:"favicon_url"`
-	FooterText     string  `json:"footer_text"`
+	SiteName             string  `json:"site_name"`
+	Tagline              string  `json:"tagline"`
+	Description          string  `json:"description"`
+	LogoMarkLightMediaID *string `json:"logo_mark_light_media_id"`
+	LogoMarkLightURL     *string `json:"logo_mark_light_url"`
+	LogoMarkDarkMediaID  *string `json:"logo_mark_dark_media_id"`
+	LogoMarkDarkURL      *string `json:"logo_mark_dark_url"`
+	LogoFullLightMediaID *string `json:"logo_full_light_media_id"`
+	LogoFullLightURL     *string `json:"logo_full_light_url"`
+	LogoFullDarkMediaID  *string `json:"logo_full_dark_media_id"`
+	LogoFullDarkURL      *string `json:"logo_full_dark_url"`
+	FaviconMediaID       *string `json:"favicon_media_id"`
+	FaviconURL           *string `json:"favicon_url"`
+	FooterText           string  `json:"footer_text"`
 }
 
 func (s *SiteProfileSetting) Validate() error {
@@ -110,7 +116,10 @@ func (s *SiteProfileSetting) Validate() error {
 		errs["footer_text"] = utils.FieldError{Code: "TOO_LONG", Message: "footer_text must be at most 255 characters"}
 	}
 
-	validateOptionalULID(&errs, "logo_media_id", &s.LogoMediaID)
+	validateOptionalULID(&errs, "logo_mark_light_media_id", &s.LogoMarkLightMediaID)
+	validateOptionalULID(&errs, "logo_mark_dark_media_id", &s.LogoMarkDarkMediaID)
+	validateOptionalULID(&errs, "logo_full_light_media_id", &s.LogoFullLightMediaID)
+	validateOptionalULID(&errs, "logo_full_dark_media_id", &s.LogoFullDarkMediaID)
 	validateOptionalULID(&errs, "favicon_media_id", &s.FaviconMediaID)
 
 	if len(errs) > 0 {
