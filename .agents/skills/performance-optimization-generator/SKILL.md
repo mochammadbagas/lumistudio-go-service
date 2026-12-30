@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. BASELINE
+<<<<<<< HEAD
 
 Tentukan workload, SLO/target, environment, data shape, concurrency, and measurement method. Ambil baseline yang repeatable.
 
@@ -49,6 +50,20 @@ Pilih perubahan paling kecil dengan expected benefit dan risk. Pertahankan corre
 
 ### 5. MEASURE
 
+=======
+Tentukan workload, SLO/target, environment, data shape, concurrency, and measurement method. Ambil baseline yang repeatable.
+
+### 2. PROFILE
+Gunakan profiler, traces, metrics, query plans, browser tooling, or benchmarks yang tersedia untuk menemukan bottleneck nyata.
+
+### 3. ANALYZE
+Bedakan CPU, memory, allocation, I/O, network, database, rendering, caching, and contention. Identifikasi bottleneck utama dan dampaknya.
+
+### 4. OPTIMIZE
+Pilih perubahan paling kecil dengan expected benefit dan risk. Pertahankan correctness, security, consistency, and resource limits.
+
+### 5. MEASURE
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Ulangi workload yang sama. Bandingkan latency percentiles, throughput, resource usage, error rate, and confidence. Laporkan bila hasil tidak signifikan.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Ulangi workload yang sama. Bandingkan latency percentiles, throughput, resource 
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

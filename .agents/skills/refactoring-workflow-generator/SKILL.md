@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. BASELINE
+<<<<<<< HEAD
 
 Pahami tujuan refactor, scope, kontrak publik, arsitektur, dan kondisi test saat ini. Catat baseline build/test serta perilaku penting.
 
@@ -49,6 +50,20 @@ Lakukan perubahan dalam unit kecil. Pertahankan API, schema, response, side effe
 
 ### 5. VERIFY
 
+=======
+Pahami tujuan refactor, scope, kontrak publik, arsitektur, dan kondisi test saat ini. Catat baseline build/test serta perilaku penting.
+
+### 2. ASSESS
+Identifikasi code smell yang benar-benar berdampak: coupling, cohesion rendah, duplikasi, kompleksitas, tanggung jawab bercampur, dependency direction, atau abstraksi yang tidak tepat.
+
+### 3. PLAN
+Susun rencana perubahan terkecil, urutan langkah, file terdampak, risiko kompatibilitas, dan test pembuktian behavior preservation. Minta persetujuan sebelum perubahan berisiko atau luas.
+
+### 4. REFACTOR
+Lakukan perubahan dalam unit kecil. Pertahankan API, schema, response, side effect, dan behavior kecuali perubahan kontrak memang diminta.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Jalankan test baseline dan regression, build, lint, static analysis, serta pemeriksaan diff. Pastikan tidak ada perubahan fungsional yang tidak disengaja.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Jalankan test baseline dan regression, build, lint, static analysis, serta pemer
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. DISCOVERY
+<<<<<<< HEAD
 
 Identifikasi database engine/version, schema, migration tooling, current migration history, application versions, data volume assumptions, and deployment topology.
 
@@ -49,6 +50,20 @@ Buat migration files hanya setelah disetujui. Pastikan migration repeatability/o
 
 ### 5. VERIFY
 
+=======
+Identifikasi database engine/version, schema, migration tooling, current migration history, application versions, data volume assumptions, and deployment topology.
+
+### 2. IMPACT
+Analisis perubahan tabel, kolom, index, constraints, foreign keys, data transformations, locks, query plans, and compatibility with old/new application versions.
+
+### 3. PLAN
+Buat migration plan: expand/contract bila diperlukan, preconditions, ordering, batching, transaction behavior, backfill, validation queries, rollback or forward-fix, and downtime expectations.
+
+### 4. IMPLEMENT
+Buat migration files hanya setelah disetujui. Pastikan migration repeatability/ordering sesuai tool dan jangan mengubah migration yang sudah diterapkan kecuali proses repository memang mengizinkan.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Uji pada disposable/test database, validasi schema dan data, periksa aplikasi sebelum/sesudah migration, serta dokumentasikan hasil dan recovery procedure.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Uji pada disposable/test database, validasi schema dan data, periksa aplikasi se
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

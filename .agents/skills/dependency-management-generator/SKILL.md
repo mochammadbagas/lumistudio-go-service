@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. INVENTORY
+<<<<<<< HEAD
 
 Inventarisasi direct/transitive dependencies, runtime/toolchain versions, lockfiles, manifests, build tools, and vendored packages.
 
@@ -49,6 +50,20 @@ Ubah hanya dependency yang disetujui. Gunakan package manager resmi, pertahankan
 
 ### 5. VERIFY
 
+=======
+Inventarisasi direct/transitive dependencies, runtime/toolchain versions, lockfiles, manifests, build tools, and vendored packages.
+
+### 2. ASSESS
+Periksa penggunaan aktual, duplicate capability, maintenance status, known vulnerabilities, license constraints, compatibility, and supply-chain risk using available authoritative sources/tools.
+
+### 3. PLAN
+Kelompokkan KEEP, UPDATE, REPLACE, REMOVE, INVESTIGATE. Susun urutan upgrade, breaking changes, migration notes, dan rollback approach.
+
+### 4. CHANGE
+Ubah hanya dependency yang disetujui. Gunakan package manager resmi, pertahankan lockfile, dan hindari upgrade massal yang tidak perlu.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Jalankan tests, build, lint, vulnerability checks, license checks bila tersedia, dan periksa diff serta dependency graph.
 
 ## Aturan khusus
@@ -73,7 +88,10 @@ Jalankan tests, build, lint, vulnerability checks, license checks bila tersedia,
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

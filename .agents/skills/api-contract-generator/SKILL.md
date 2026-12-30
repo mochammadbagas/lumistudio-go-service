@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. DISCOVER
+<<<<<<< HEAD
 
 Inventarisasi route definitions, handlers, middleware, schemas/DTOs, validation, serialization, tests, and existing OpenAPI or API documentation.
 
@@ -49,6 +50,20 @@ Buat atau perbarui OpenAPI/contract docs sesuai format yang diminta. Jangan meng
 
 ### 5. VALIDATE
 
+=======
+Inventarisasi route definitions, handlers, middleware, schemas/DTOs, validation, serialization, tests, and existing OpenAPI or API documentation.
+
+### 2. EXTRACT
+Untuk setiap endpoint, catat method, path, purpose, auth requirements, permissions, path/query/header/body parameters, response schema, status codes, error format, and side effects.
+
+### 3. MODEL
+Definisikan schema dan reusable components, naming, nullable/optional semantics, pagination/filter/sort, idempotency, rate limits, and versioning only where applicable.
+
+### 4. GENERATE
+Buat atau perbarui OpenAPI/contract docs sesuai format yang diminta. Jangan mengubah runtime implementation hanya agar cocok dengan dokumen tanpa persetujuan.
+
+### 5. VALIDATE
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Bandingkan kontrak dengan implementation dan tests. Jalankan schema validation or contract tests bila tooling tersedia; catat mismatch dan unsupported details.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Bandingkan kontrak dengan implementation dan tests. Jalankan schema validation o
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

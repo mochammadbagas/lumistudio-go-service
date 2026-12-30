@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. UNDERSTAND
+<<<<<<< HEAD
 
 Rangkum gejala, expected behavior, actual behavior, lingkungan, langkah reproduksi, frekuensi, dan dampak. Jangan mengarang detail yang belum tersedia.
 
@@ -49,6 +50,20 @@ Sebelum mengubah kode, jelaskan akar penyebab dan rencana perbaikan. Terapkan pe
 
 ### 5. VERIFY
 
+=======
+Rangkum gejala, expected behavior, actual behavior, lingkungan, langkah reproduksi, frekuensi, dan dampak. Jangan mengarang detail yang belum tersedia.
+
+### 2. REPRODUCE
+Cari cara reproduksi yang paling kecil dan aman. Jalankan test atau perintah diagnostik yang relevan. Catat output, log, stack trace, request/response yang telah disanitasi, dan kondisi lingkungan.
+
+### 3. TRACE
+Telusuri alur dari titik masuk sampai titik kegagalan. Bentuk beberapa hipotesis, lalu uji satu per satu dengan bukti. Bedakan root cause dari symptom dan contributing factors.
+
+### 4. FIX
+Sebelum mengubah kode, jelaskan akar penyebab dan rencana perbaikan. Terapkan perubahan terkecil yang menyelesaikan penyebab, hanya dalam scope yang diizinkan.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Jalankan reproducer, test terkait, regression test, lint/build yang relevan. Pastikan perilaku lain tidak berubah. Laporkan PASS, FAIL, BLOCKED, atau NOT VERIFIED.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Jalankan reproducer, test terkait, regression test, lint/build yang relevan. Pas
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

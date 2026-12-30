@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. INSPECT
+<<<<<<< HEAD
 
 Periksa branch aktif, status working tree, staged/unstaged changes, remotes, recent history, and repository conventions before suggesting commands.
 
@@ -49,6 +50,20 @@ Jalankan hanya operasi yang diminta dan aman. Untuk operasi yang mengubah shared
 
 ### 5. VERIFY
 
+=======
+Periksa branch aktif, status working tree, staged/unstaged changes, remotes, recent history, and repository conventions before suggesting commands.
+
+### 2. PLAN
+Tentukan tujuan: commit, branch, PR, merge, rebase, cherry-pick, tag, or cleanup. Jelaskan dampak dan pilih workflow paling aman.
+
+### 3. PREPARE
+Kelompokkan perubahan secara logis, periksa diff, pastikan tidak ada secret, generated noise, unrelated files, or accidental deletions.
+
+### 4. EXECUTE
+Jalankan hanya operasi yang diminta dan aman. Untuk operasi yang mengubah shared history atau remote state, minta persetujuan eksplisit.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Periksa status, commit contents, branch relationships, remote result, and clean/expected working tree. Laporkan hash/refs hanya jika benar-benar tersedia.
 
 ## Aturan khusus
@@ -73,7 +88,10 @@ Periksa status, commit contents, branch relationships, remote result, and clean/
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

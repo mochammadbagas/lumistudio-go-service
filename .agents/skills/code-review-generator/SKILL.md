@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. SCOPE
+<<<<<<< HEAD
 
 Tentukan target review: diff/commit/PR, file, modul, atau seluruh repository. Catat tujuan perubahan dan batasan eksplisit pengguna. Jika target tidak jelas, minta satu klarifikasi paling penting.
 
@@ -49,6 +50,20 @@ Laporkan hanya temuan yang didukung bukti. Setiap temuan memuat severity, lokasi
 
 ### 5. HANDOFF
 
+=======
+Tentukan target review: diff/commit/PR, file, modul, atau seluruh repository. Catat tujuan perubahan dan batasan eksplisit pengguna. Jika target tidak jelas, minta satu klarifikasi paling penting.
+
+### 2. CONTEXT
+Baca aturan repository, arsitektur, konvensi, test, dan PROJECT_CONTEXT.md bila tersedia. Verifikasi konteks terhadap implementasi terkini; jangan menganggap dokumentasi pasti benar.
+
+### 3. REVIEW
+Telusuri alur eksekusi dan dampak perubahan. Periksa correctness, edge cases, error handling, input validation, authorization, data integrity, concurrency, resource lifecycle, performance, maintainability, dan compatibility yang relevan.
+
+### 4. REPORT
+Laporkan hanya temuan yang didukung bukti. Setiap temuan memuat severity, lokasi file/baris, kondisi pemicu, dampak, alasan, dan saran perbaikan. Pisahkan bug nyata dari pertanyaan atau preferensi.
+
+### 5. HANDOFF
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Berikan ringkasan risiko, hal yang sudah baik, area yang tidak dapat diverifikasi, dan urutan perbaikan. Jangan mengedit file kecuali pengguna secara eksplisit meminta tahap implementasi.
 
 ## Aturan khusus
@@ -73,7 +88,10 @@ Berikan ringkasan risiko, hal yang sudah baik, area yang tidak dapat diverifikas
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

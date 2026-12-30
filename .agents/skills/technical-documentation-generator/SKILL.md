@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. SCOPE
+<<<<<<< HEAD
 
 Tentukan audiens, tujuan, dokumen yang diminta, format, dan bagian repository yang menjadi sumber.
 
@@ -49,6 +50,20 @@ Tulis dokumentasi ringkas namun lengkap. Sertakan contoh yang valid, prerequisit
 
 ### 5. VALIDATE
 
+=======
+Tentukan audiens, tujuan, dokumen yang diminta, format, dan bagian repository yang menjadi sumber.
+
+### 2. DISCOVER
+Periksa source code, configuration, schemas, routes, tests, scripts, deployment files, dan dokumentasi yang sudah ada.
+
+### 3. STRUCTURE
+Rancang struktur dokumen yang sesuai: overview, architecture, setup, modules, API, database, security, integrations, testing, deployment, operations, troubleshooting, dan handover.
+
+### 4. AUTHOR
+Tulis dokumentasi ringkas namun lengkap. Sertakan contoh yang valid, prerequisites, commands, expected output, diagrams bila membantu, dan cross-links.
+
+### 5. VALIDATE
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Cocokkan setiap klaim dengan implementasi. Uji command dan endpoint bila aman. Tandai informasi NOT VERIFIED; perbarui indeks atau referensi yang terdampak.
 
 ## Aturan khusus
@@ -73,7 +88,10 @@ Cocokkan setiap klaim dengan implementasi. Uji command dan endpoint bila aman. T
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

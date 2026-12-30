@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. SYSTEM PROFILE
+<<<<<<< HEAD
 
 Petakan aplikasi, deployment topology, runtime, database, storage, network, external services, environments, dan owner operasional.
 
@@ -49,6 +50,20 @@ Susun perbaikan yang dapat ditindaklanjuti. Jangan mengubah production resources
 
 ### 5. GO/NO-GO
 
+=======
+Petakan aplikasi, deployment topology, runtime, database, storage, network, external services, environments, dan owner operasional.
+
+### 2. READINESS AUDIT
+Periksa konfigurasi environment, secret handling, auth, authorization, input validation, dependency health, resource limits, health checks, logs, metrics, tracing, backup, restore, migrations, TLS, rate limiting, dan failure handling.
+
+### 3. RISK TRIAGE
+Klasifikasikan temuan sebagai RELEASE BLOCKER, HIGH, MEDIUM, LOW, atau ACCEPTED RISK. Sertakan bukti dan konsekuensi.
+
+### 4. REMEDIATION
+Susun perbaikan yang dapat ditindaklanjuti. Jangan mengubah production resources atau menjalankan deployment tanpa persetujuan eksplisit.
+
+### 5. GO/NO-GO
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Verifikasi remediation, dokumentasikan residual risks, rollback/restore readiness, operational ownership, dan keputusan GO, CONDITIONAL GO, atau NO-GO.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Verifikasi remediation, dokumentasikan residual risks, rollback/restore readines
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

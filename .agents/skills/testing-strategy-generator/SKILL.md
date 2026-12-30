@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. DISCOVERY
+<<<<<<< HEAD
 
 Petakan stack, arsitektur, entry points, modul, API, data model, external integrations, auth boundaries, dan test tooling yang benar-benar ada.
 
@@ -49,6 +50,20 @@ Pilih level test yang tepat: unit, integration, API/contract, end-to-end, securi
 
 ### 5. EXECUTION PLAN
 
+=======
+Petakan stack, arsitektur, entry points, modul, API, data model, external integrations, auth boundaries, dan test tooling yang benar-benar ada.
+
+### 2. RISK ANALYSIS
+Identifikasi risiko berdasarkan dampak kegagalan, frekuensi perubahan, kompleksitas, security boundary, transaksi/data integrity, dan ketergantungan eksternal.
+
+### 3. GAP ANALYSIS
+Inventarisasi test yang tersedia dan bandingkan dengan behavior penting. Jangan mengasumsikan test coverage dari jumlah test saja.
+
+### 4. STRATEGY
+Pilih level test yang tepat: unit, integration, API/contract, end-to-end, security, performance, migration, dan smoke test. Definisikan fixture, isolation, mocking, test data, dan environment.
+
+### 5. EXECUTION PLAN
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Buat test matrix dengan priority, scenario, expected result, automation level, prerequisite, dan command. Implementasikan test hanya jika diminta; jalankan dan laporkan hasil secara akurat.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Buat test matrix dengan priority, scenario, expected result, automation level, p
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

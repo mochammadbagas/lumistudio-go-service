@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. THREAT MODEL
+<<<<<<< HEAD
 
 Identifikasi aset, trust boundaries, actors, entry points, sensitive data flows, external integrations, deployment assumptions, and abuse cases.
 
@@ -49,6 +50,20 @@ Klasifikasikan temuan CRITICAL/HIGH/MEDIUM/LOW/INFO dengan exploit preconditions
 
 ### 5. REMEDIATE & VERIFY
 
+=======
+Identifikasi aset, trust boundaries, actors, entry points, sensitive data flows, external integrations, deployment assumptions, and abuse cases.
+
+### 2. ATTACK SURFACE
+Petakan routes, handlers, middleware, auth/session, roles/permissions, uploads, database queries, serialization, admin functions, secrets, and infrastructure exposure.
+
+### 3. ASSESS
+Periksa access control, authentication, session lifecycle, injection, XSS/CSRF, SSRF, path traversal, insecure file upload, cryptography, rate limiting, logging, error disclosure, dependency and configuration risks.
+
+### 4. TRIAGE
+Klasifikasikan temuan CRITICAL/HIGH/MEDIUM/LOW/INFO dengan exploit preconditions, impact, evidence, affected assets, and remediation.
+
+### 5. REMEDIATE & VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Terapkan hanya perubahan yang disetujui. Tambahkan regression/security tests dan verifikasi mitigasi tanpa melakukan eksploitasi destruktif atau mengakses sistem di luar scope.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Terapkan hanya perubahan yang disetujui. Tambahkan regression/security tests dan
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.

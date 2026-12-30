@@ -32,6 +32,7 @@ Aktifkan skill ini ketika pengguna meminta pekerjaan yang sesuai dengan deskrips
 ## Workflow
 
 ### 1. DISCOVERY
+<<<<<<< HEAD
 
 Petakan runtime, build process, artifact/image, environments, secrets, database, storage, network, domains, CI provider, and current deployment method.
 
@@ -49,6 +50,20 @@ Buat atau ubah workflow/config hanya sesuai scope yang disetujui. Hindari hardco
 
 ### 5. VERIFY
 
+=======
+Petakan runtime, build process, artifact/image, environments, secrets, database, storage, network, domains, CI provider, and current deployment method.
+
+### 2. DESIGN
+Rancang pipeline stages: checkout, dependency install, tests, security checks, build, artifact publish, deploy, migration, health checks, smoke tests, and notification.
+
+### 3. SAFETY
+Definisikan permissions, least privilege, secret handling, concurrency controls, approvals, environment protection, immutable artifacts, and failure behavior.
+
+### 4. IMPLEMENT
+Buat atau ubah workflow/config hanya sesuai scope yang disetujui. Hindari hardcoded secrets dan destructive defaults.
+
+### 5. VERIFY
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 Validasi syntax, CI behavior, artifact provenance, deployment health, migration sequencing, rollback, and failure recovery. Jangan mengklaim deploy berhasil jika hanya workflow file yang dibuat.
 
 ## Aturan khusus
@@ -74,7 +89,10 @@ Validasi syntax, CI behavior, artifact provenance, deployment health, migration 
 ## Pelaporan status
 
 Gunakan status berikut secara konsisten:
+<<<<<<< HEAD
 
+=======
+>>>>>>> d1f7af82a3c4ee134ef9478954c3eb2a3061e352
 - `PASS`: pemeriksaan berhasil dan ada bukti.
 - `FAIL`: pemeriksaan dijalankan dan gagal.
 - `BLOCKED`: tidak dapat dilanjutkan karena prasyarat, izin, atau environment.
